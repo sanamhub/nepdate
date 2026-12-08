@@ -40,14 +40,14 @@ pass before a merge.
 ## Work on this site
 
 The site is `site/` in the hub: [Astro](https://astro.build) with
-[Starlight](https://starlight.astro.build) for these pages. Node 22.12 or later:
+[Starlight](https://starlight.astro.build) for these pages. [Bun](https://bun.sh) 1.4 or later:
 
 ```sh
 cd site
-npm ci
-npm run dev
+bun install
+bun run dev
 ```
 
-`npm run check` type-checks the site and fails if a page types a version instead of importing it from
-`src/data/ports.ts`; `npm run build` also fails on a broken internal link. Each page has an "Edit
+`bun run check` type-checks the site and fails if a page types a version instead of importing it from
+`src/data/ports.ts`; `bun run build` also fails on a broken internal link. Each page has an "Edit
 page" link at the bottom.

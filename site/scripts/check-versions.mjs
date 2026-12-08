@@ -1,5 +1,5 @@
 // Fails when a page types a release version instead of importing it from src/data/ports.ts, and
-// when a typed version is not one the hub records in spec/versions.json. Run by `npm run check`
+// when a typed version is not one the hub records in spec/versions.json. Run by `bun run check`
 // and in CI.
 import { readFileSync, readdirSync, statSync } from "node:fs";
 import { join, relative } from "node:path";

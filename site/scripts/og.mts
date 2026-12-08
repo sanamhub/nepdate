@@ -2,8 +2,8 @@
 // link. Each card is a small HTML page drawn with the site's fonts, colours and marks, and headless
 // Chrome takes the screenshot, so the cards stay in step with the site and need no design tool.
 //
-//   node scripts/og.mts            writes site/public/og*.png and patro/public/og.png
-//   node scripts/og.mts --github   also writes the GitHub social previews to assets/social/
+//   bun scripts/og.mts            writes site/public/og*.png and patro/public/og.png
+//   bun scripts/og.mts --github   also writes the GitHub social previews to assets/social/
 //
 // The GitHub social previews are uploaded by hand (repository Settings, Social preview): GitHub has
 // no API for them. They are not part of the site, so they live in the hub's assets/social/, kept in

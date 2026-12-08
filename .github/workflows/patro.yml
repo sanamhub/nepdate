@@ -51,23 +51,22 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      # Bun runs everything here: install, scripts, tests and the tools they start (bunfig.toml).
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
         with:
-          node-version: "24"
-          cache: npm
-          cache-dependency-path: patro/package-lock.json
-      - run: npm ci
-      - run: npm audit --audit-level=high
-      - run: npm run check
+          bun-version-file: patro/package.json
+      - run: bun install --frozen-lockfile
+      - run: bun audit --audit-level=high
+      - run: bun run check
       # The Worker in front of the static files (ADR-0010), shared by both sites.
       - name: Worker tests
-        run: node --test ../web/agent-worker.test.js
-      - run: npm run build
-      - run: npm run lighthouse
+        run: bun test ../web/agent-worker.test.js
+      - run: bun run build
+      - run: bun run lighthouse
       # Is Agentic scores only the live site, so the same checks run here on the built site and its
       # Worker (web/agent-check.mjs); the result goes in the Lighthouse comment.
       - if: ${{ !cancelled() }}
-        run: npm run agent-check
+        run: bun run agent-check
       - if: ${{ !cancelled() }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:

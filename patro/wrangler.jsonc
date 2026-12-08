@@ -1,7 +1,7 @@
 // patro.nepdate.com (ADR-0006, ADR-0010): the static files Astro builds into dist/, served by a
 // Cloudflare Worker whose only code (worker.js) picks Markdown or JSON for agents, like nepdate.com
-// (site/wrangler.jsonc). Workers Builds runs
-// `npm ci && npm run build` in patro/ and `npx wrangler deploy` on main; pull requests get previews.
+// (site/wrangler.jsonc). Workers Builds runs `bun install --frozen-lockfile && bun run build` in
+// patro/ and `bun run deploy` on main (ADR-0013); pull requests get previews.
 {
   "name": "nepdate-patro",
   "compatibility_date": "2026-10-01",

@@ -7,17 +7,17 @@ and served by a Cloudflare Worker, in the same design as [nepdate.com](../site).
 
 ## Run it
 
-Node 22.12 or later.
+[Bun](https://bun.sh) 1.4 or later (ADR-0013). Bun runs every tool here, Node is not needed.
 
 ```sh
-npm ci
-npm run dev      # http://localhost:4321
-npm run check    # types, and the data tests in src/lib/patro.test.ts
-npm run build    # dist/, about 6,300 pages
-npm run lighthouse  # Lighthouse on the built pages, phone and desktop (needs Chrome)
+bun install
+bun run dev      # http://localhost:4321
+bun run check    # types, and the data tests in src/lib/patro.test.ts
+bun run build    # dist/, about 6,300 pages
+bun run lighthouse  # Lighthouse on the built pages, phone and desktop (needs Chrome)
 ```
 
-The pull request check runs `npm run lighthouse` too: every category must stay at 100 and
+The pull request check runs `bun run lighthouse` too: every category must stay at 100 and
 performance at 95 or more (the median of three runs), and the scores go in a comment on the pull
 request. Two choices keep performance at 100. The NepDate fonts never hold up a first visit: it
 uses the system's Devanagari font and fetches the fonts into the cache once the page is idle, for

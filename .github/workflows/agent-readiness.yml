@@ -23,18 +23,18 @@ jobs:
       matrix:
         site: [nepdate.com, patro.nepdate.com]
     steps:
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
         with:
-          node-version: "24"
+          bun-version: "1.4.5"
       - name: Score ${{ matrix.site }}
         env:
           SITE: ${{ matrix.site }}
           NO_COLOR: "1"
         run: |
           set -euo pipefail
-          npx --yes is-agentic@1.0.1 "$SITE" --json > report.json
-          node -e '
-            const r = JSON.parse(require("fs").readFileSync("report.json", "utf8"));
+          bunx is-agentic@1.0.1 "$SITE" --json > report.json
+          bun -e '
+            const r = await Bun.file("report.json").json();
             const lines = [
               `### ${r.display_target ?? process.env.SITE}: ${r.score}/100 (${r.score_label})`,
               "",

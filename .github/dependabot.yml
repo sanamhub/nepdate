@@ -8,9 +8,9 @@ updates:
     open-pull-requests-limit: 5
     cooldown:
       default-days: 14
-  # The site's npm packages (ADR-0005), grouped so one PR carries a week's updates. NepDate's own
+  # The site's packages (ADR-0005), grouped so one PR carries a week's updates. NepDate's own
   # packages skip the cooldown, so the site shows a new release as soon as it is published.
-  - package-ecosystem: npm
+  - package-ecosystem: bun
     directory: /site
     schedule:
       interval: weekly
@@ -25,8 +25,8 @@ updates:
     ignore:
       - dependency-name: typescript
         update-types: ["version-update:semver-major"]
-  # The patro site's npm packages (ADR-0006), on the same terms as the site's.
-  - package-ecosystem: npm
+  # The patro site's packages (ADR-0006), on the same terms as the site's.
+  - package-ecosystem: bun
     directory: /patro
     schedule:
       interval: weekly

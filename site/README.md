@@ -7,17 +7,17 @@ Cloudflare Worker.
 
 ## Run it
 
-Node 22.12 or later.
+[Bun](https://bun.sh) 1.4 or later (ADR-0013). Bun runs every tool here, Node is not needed.
 
 ```sh
-npm ci
-npm run dev      # http://localhost:4321
-npm run check    # types, and no version typed outside src/data/ports.ts
-npm run build    # dist/, with every internal link checked
-npm run lighthouse  # Lighthouse on the built pages, phone and desktop (needs Chrome)
+bun install
+bun run dev      # http://localhost:4321
+bun run check    # types, and no version typed outside src/data/ports.ts
+bun run build    # dist/, with every internal link checked
+bun run lighthouse  # Lighthouse on the built pages, phone and desktop (needs Chrome)
 ```
 
-The pull request check runs `npm run lighthouse` too, on the home page, the MitiBar page and two
+The pull request check runs `bun run lighthouse` too, on the home page, the MitiBar page and two
 docs pages: every category must stay at 100 and performance at 95 or more (the median of three
 runs), and the scores go in a comment on the pull request. The fonts never hold up a first visit
 (`web/FontLoader.astro`), which is what keeps performance at 100 on a phone.
@@ -48,7 +48,7 @@ src/pages/index.md.ts       the home page as Markdown, and 404.md.ts the Markdow
 ## Rules
 
 - A new release: change the version in `src/data/ports.ts`. Nothing else names a version, and
-  `npm run check` fails if a page does. For MitiBar, do this after the GitHub release is
+  `bun run check` fails if a page does. For MitiBar, do this after the GitHub release is
   published and follow the [MitiBar release
   checklist](https://github.com/sanamhub/mitibar/blob/main/docs/runbooks/release-mitibar.md#after-releasing).
 - Benchmark numbers change only with the port's report they come from. The build fails if a number
@@ -60,14 +60,14 @@ src/pages/index.md.ts       the home page as Markdown, and 404.md.ts the Markdow
   is for today and holidays only.
 - No analytics script and no cookies (ADR-0005).
 - A page an agent should read as Markdown gets an `index.md` endpoint next to it; the Worker serves
-  it to `Accept: text/markdown`. Check with
-  `curl -i -H 'Accept: text/markdown' http://localhost:8787/` under `npx wrangler dev` after a build.
-- `npm run agent-check` after a build runs the agent readiness checks (web/agent-check.mjs) against
-  the Worker; CI runs it on every pull request and adds the table to the Lighthouse comment.
+  it to `Accept: text/markdown`.
+- `bun run agent-check` after a build runs the agent readiness checks (web/agent-check.mjs) against
+  the Worker, served on Bun; CI runs it on every pull request and adds the table to the Lighthouse comment.
 
 ## Deploy
 
-Cloudflare Workers Builds watches this repository with `site` as its root directory: `npm ci && npm
-run build`, then `npx wrangler deploy` on `main`. Each pull request gets a preview URL in its checks.
-The `site` workflow in `.github/workflows/` is the gate before merge. If a merge does not produce a
-production deployment, run `npx wrangler deploy` from this directory and check the live pages.
+Cloudflare Workers Builds watches this repository with `site` as its root directory: `bun install
+--frozen-lockfile && bun run build`, then `bun run deploy` (wrangler on Bun) on `main`. Each pull
+request gets a preview URL in its checks. The `site` workflow in `.github/workflows/` is the gate
+before merge. If a merge does not produce a production deployment, run `bun run deploy` from this
+directory and check the live pages.
