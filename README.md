@@ -63,7 +63,7 @@ BS date picker web components that work in plain HTML and any framework
 | | |
 |---|---|
 | **[MitiBar](https://nepdate.com/mitibar/)** | Today's BS date in the tray and taskbar, with the month, tithi and holidays one click away. Windows, macOS and Linux. [Download](https://github.com/sanamhub/mitibar/releases/latest) |
-| **[nepdate CLI](https://nepdate.com/cli/)** | The calendar on the command line: convert, format and parse dates, print months, list holidays, with JSON output and an MCP server for AI agents. Linux, macOS and Windows. First release coming soon, in [nepdate-cli](https://github.com/sanamhub/nepdate-cli). |
+| **[nepdate CLI](https://nepdate.com/cli/)** | The calendar on the command line: convert, format and parse dates, print months, list holidays, with JSON output and an MCP server for AI agents. Linux, macOS and Windows. Version 1.0.0, in [nepdate-cli](https://github.com/sanamhub/nepdate-cli). |
 | **[patro.nepdate.com](https://patro.nepdate.com)** | The Nepali calendar on the web: every month with tithi, holidays and events, a page for each day, and each year's holidays for your calendar app. Built from this repository's `patro/`. |
 | **NepDate for Android and iOS** | Home-screen widgets and the month with tithi and holidays, with no ads, account or network. Coming soon, in [nepdate-mobile](https://github.com/sanamhub/nepdate-mobile). |
 

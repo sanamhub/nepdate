@@ -1,8 +1,10 @@
 ---
 // The command-line tool's page. The hero is the tool's own output, recorded from the binary
 // (scripts/cli-transcripts.ts) with its colours, in a terminal drawn in the site's paper and ink;
-// the tabs over it are the commands. Before the first release the install scripts have nothing
-// to download, so the page says so and opens on the build from source.
+// the tabs over it are the commands, and on load it types each one in turn (scripts/cli.ts). Next
+// comes what an AI agent gets from the MCP server, then install, commands and JSON. Before the
+// first release the install scripts have nothing to download, so the page says so and opens on
+// the build from source.
 import Landing from "../../layouts/Landing.astro";
 import "../../styles/cli.css";
 import sectionsCss from "../../styles/landing-sections.css?url";
@@ -25,8 +27,10 @@ import {
   mcpTools,
   numbers,
   transcriptDay,
+  transcriptVersion,
   transcripts,
 } from "../../data/cli";
+import AgentChat from "../../components/landing/AgentChat.astro";
 
 const released = CLI_VERSION !== null;
 const methods = [
@@ -75,46 +79,114 @@ const jsonLd = {
         </p>
         <div class="actions">
           <a class="button primary" href="#install">Install</a>
-          <a class="button" href={CLI_REPO}>Source on GitHub</a>
+          <a class="button" href="#agents">Connect an AI agent</a>
         </div>
         <p class="cli-meta">
-          Free and open source. Linux, macOS and Windows.{" "}
+          Free and open source, <a href={CLI_REPO}>on GitHub</a>. Linux, macOS and Windows.{" "}
           {released ? `Version ${CLI_VERSION}.` : "First release coming soon."}
         </p>
       </div>
 
-      <figure class="cli-term" data-tabs>
-        <div class="cli-term-tabs" role="tablist" aria-label="Command">
+      <figure class="cli-term" data-tabs data-term>
+        <div class="cli-window">
+          <div class="cli-window-bar" aria-hidden="true">
+            <span class="cli-dots"><i></i><i></i><i></i></span>
+            <span class="cli-window-title" translate="no">nepdate</span>
+          </div>
           {
             transcripts.map((t, i) => (
-              <button
-                type="button"
-                role="tab"
-                id={`term-tab-${t.id}`}
-                aria-controls={`term-${t.id}`}
-                aria-selected={i === 0 ? "true" : "false"}
-                tabindex={i === 0 ? 0 : -1}
-              >
-                {t.id === "today" ? "nepdate" : t.id === "json" ? "--json" : t.id}
-              </button>
+              <div role="tabpanel" id={`term-${t.id}`} aria-labelledby={`term-tab-${t.id}`} hidden={i !== 0} tabindex="0">
+                <pre translate="no" style={`--len: ${t.command.length}`}><span class="t-prompt" aria-hidden="true">$ </span><span class="t-cmd">{t.command}</span><span class="t-cursor t-typing" aria-hidden="true" />{"\n"}{t.lines.map((line, n) => <span class="t-line" style={`--i: ${n}`}><Fragment set:html={line} />{"\n"}</span>)}<span class="t-line t-end" style={`--i: ${t.lines.length}`} aria-hidden="true"><span class="t-prompt">$ </span><span class="t-cursor" /></span></pre>
+              </div>
             ))
           }
         </div>
-        {
-          transcripts.map((t, i) => (
-            <div role="tabpanel" id={`term-${t.id}`} aria-labelledby={`term-tab-${t.id}`} hidden={i !== 0} tabindex="0">
-              <pre translate="no"><span class="t-prompt" aria-hidden="true">$ </span><span class="t-cmd">{t.command}</span>{"\n"}<Fragment set:html={t.html} /></pre>
-            </div>
-          ))
-        }
-        <figcaption>The tool's own output, with today set to {transcriptDay} BS.</figcaption>
+        <div class="cli-term-controls">
+          <div class="cli-term-tabs" role="tablist" aria-label="Command">
+            {
+              transcripts.map((t, i) => (
+                <button
+                  type="button"
+                  role="tab"
+                  id={`term-tab-${t.id}`}
+                  aria-controls={`term-${t.id}`}
+                  aria-selected={i === 0 ? "true" : "false"}
+                  tabindex={i === 0 ? 0 : -1}
+                >
+                  {t.id === "today" ? "nepdate" : t.id === "json" ? "--json" : t.id}
+                </button>
+              ))
+            }
+          </div>
+          <button type="button" class="cli-term-play" data-term-play data-state="playing" aria-label="Pause" hidden>
+            <svg data-icon="pause" viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 3v10M11.5 3v10" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"></path></svg>
+            <svg data-icon="play" viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3.2v9.6L13 8z" fill="currentColor"></path></svg>
+            <svg data-icon="replay" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.2 8a4.8 4.8 0 1 0 1.4-3.4M3.5 2.5v2.6h2.6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+          </button>
+        </div>
+        <figcaption>The tool's own output, recorded from version {transcriptVersion.replace(/^nepdate /, "")} with today set to {transcriptDay} BS.</figcaption>
       </figure>
     </div>
   </section>
 
   <link rel="stylesheet" href={sectionsCss} />
 
-  <section class="section band" id="install" aria-labelledby="install-title">
+  <section class="section band" id="agents" aria-labelledby="agents-title">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="agents-title">Give your AI agent the Nepali calendar</h2>
+        <p>
+          Ask a language model for a Bikram Sambat date and it often guesses. Connect{" "}
+          <code translate="no">nepdate mcp</code> and the agent calls the calendar instead: conversion, tithi, holidays,
+          fiscal years and date arithmetic, as {mcpTools.length} read-only tools. It runs on your machine and never goes
+          online.
+        </p>
+      </div>
+      <div class="cli-agents">
+        <AgentChat />
+        <div class="panel cli-mcp" data-tabs>
+          <h3 id="mcp-title">Add the MCP server</h3>
+          <div class="tabs" role="tablist" aria-labelledby="mcp-title">
+            {
+              mcpClients.map((c, i) => (
+                <button
+                  type="button"
+                  role="tab"
+                  id={`mcp-tab-${c.id}`}
+                  aria-controls={`mcp-${c.id}`}
+                  aria-selected={i === 0 ? "true" : "false"}
+                  tabindex={i === 0 ? 0 : -1}
+                >
+                  {c.name}
+                </button>
+              ))
+            }
+          </div>
+          {
+            mcpClients.map((c, i) => (
+              <div role="tabpanel" id={`mcp-${c.id}`} aria-labelledby={`mcp-tab-${c.id}`} hidden={i !== 0}>
+                <p>{c.where}</p>
+                <div class:list={["cli-snippet", c.kind]}>
+                  <pre translate="no">{c.code}</pre>
+                  <button type="button" class="copy" data-copy={c.code} aria-label={`Copy the ${c.name} setting`}>
+                    Copy
+                  </button>
+                </div>
+              </div>
+            ))
+          }
+          <div class="cli-tools">
+            <p>The tools, each returning the same JSON as the command line:</p>
+            <ul>
+              {mcpTools.map((t) => <li><code translate="no">{t}</code></li>)}
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="install" aria-labelledby="install-title">
     <div class="wrap">
       <div class="section-head">
         <h2 id="install-title">Install</h2>
@@ -234,7 +306,7 @@ const jsonLd = {
     </div>
   </section>
 
-  <section class="section" aria-labelledby="commands-title">
+  <section class="section band" aria-labelledby="commands-title">
     <div class="wrap">
       <div class="section-head">
         <h2 id="commands-title">Commands</h2>
@@ -279,18 +351,18 @@ const jsonLd = {
     </div>
   </section>
 
-  <section class="section band" id="agents" aria-labelledby="agents-title">
+  <section class="section" id="scripts" aria-labelledby="scripts-title">
     <div class="wrap">
       <div class="section-head">
-        <h2 id="agents-title">For scripts and AI agents</h2>
+        <h2 id="scripts-title">For scripts</h2>
         <p>
-          Every command answers in JSON with a fixed schema, every name in English and Nepali. An AI agent can run the
-          commands, or connect to <code translate="no">nepdate mcp</code> and call the same answers as tools.
+          Every command answers in JSON with a fixed schema, every name in English and Nepali, so a script or an agent
+          with a shell can run the commands directly.
         </p>
       </div>
-      <div class="cli-agents">
-        <div class="cli-json">
-          <pre class="cli-pre" translate="no"><span class="t-prompt" aria-hidden="true">$ </span><span class="t-cmd">{jsonExample?.command}</span>{"\n"}{jsonExample?.output}</pre>
+      <div class="cli-json">
+        <pre class="cli-pre" translate="no"><span class="t-prompt" aria-hidden="true">$ </span><span class="t-cmd">{jsonExample?.command}</span>{"\n"}{jsonExample?.output}</pre>
+        <div>
           <p>
             Dates are ISO strings and <code translate="no">"schema": 1</code> only grows. Errors are JSON on stderr with
             a stable <code translate="no">code</code>. With <code translate="no">--ndjson</code>, a bad line in bulk
@@ -301,50 +373,11 @@ const jsonLd = {
             <a href={AGENT_SKILL}>Skill file for agents with a shell</a>
           </p>
         </div>
-
-        <div class="panel cli-mcp" data-tabs>
-          <h3 id="mcp-title">Add the MCP server</h3>
-          <div class="tabs" role="tablist" aria-labelledby="mcp-title">
-            {
-              mcpClients.map((c, i) => (
-                <button
-                  type="button"
-                  role="tab"
-                  id={`mcp-tab-${c.id}`}
-                  aria-controls={`mcp-${c.id}`}
-                  aria-selected={i === 0 ? "true" : "false"}
-                  tabindex={i === 0 ? 0 : -1}
-                >
-                  {c.name}
-                </button>
-              ))
-            }
-          </div>
-          {
-            mcpClients.map((c, i) => (
-              <div role="tabpanel" id={`mcp-${c.id}`} aria-labelledby={`mcp-tab-${c.id}`} hidden={i !== 0}>
-                <p>{c.where}</p>
-                <div class:list={["cli-snippet", c.kind]}>
-                  <pre translate="no">{c.code}</pre>
-                  <button type="button" class="copy" data-copy={c.code} aria-label={`Copy the ${c.name} setting`}>
-                    Copy
-                  </button>
-                </div>
-              </div>
-            ))
-          }
-          <div class="cli-tools">
-            <p>Thirteen read-only tools, each returning the same JSON as the command line:</p>
-            <ul>
-              {mcpTools.map((t) => <li><code translate="no">{t}</code></li>)}
-            </ul>
-          </div>
-        </div>
       </div>
     </div>
   </section>
 
-  <section class="section" aria-labelledby="small-title">
+  <section class="section band" aria-labelledby="small-title">
     <div class="wrap">
       <div class="section-head">
         <h2 id="small-title">Small and quick</h2>
@@ -379,7 +412,7 @@ const jsonLd = {
     </div>
   </section>
 
-  <section class="section band cli-more" aria-labelledby="more-title">
+  <section class="section cli-more" aria-labelledby="more-title">
     <div class="wrap cli-more-grid">
       <div>
         <h2 id="more-title">Rather click than type?</h2>

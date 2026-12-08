@@ -1273,13 +1273,16 @@
 .actions .os-marks {
   margin-left: 0.5rem;
 }
-/* The other ways in, under MitiBar: dashed while they are still to come. */
+/* The other ways in, under MitiBar: the phone app dashed while it is still to come. */
 .phone,
 .cli-app {
   margin-top: 2.5rem;
   padding: 1.1rem 1.25rem;
-  border: 1px dashed var(--nd-line);
+  border: 1px solid var(--nd-hairline);
   border-radius: var(--nd-radius-l);
+}
+.phone {
+  border: 1px dashed var(--nd-line);
 }
 .phone h3,
 .cli-app h3 {
@@ -1419,4 +1422,53 @@
 .ad-cal-grid button:focus-visible {
   outline: 2px solid var(--nd-slate);
   outline-offset: 1px;
+}
+
+/* For AI agents: three ways in on the left, the conversation from the /cli page on the right. */
+.agents-grid {
+  display: grid;
+  gap: 2.5rem clamp(2.5rem, 5vw, 4.5rem);
+  align-items: start;
+}
+@media (min-width: 62rem) {
+  .agents-grid {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+  }
+}
+.agents .section-head {
+  margin-bottom: 0;
+}
+.agent-ways {
+  margin: 2rem 0 0;
+  border-top: 1px solid var(--nd-hairline);
+}
+.agent-ways > div {
+  padding: 1.1rem 0;
+  border-bottom: 1px solid var(--nd-hairline);
+}
+.agent-ways dt {
+  font-weight: 650;
+}
+.agent-ways dd {
+  margin: 0.35rem 0 0;
+  color: var(--nd-ink-muted);
+  line-height: 1.6;
+}
+.agent-ways dd a {
+  color: var(--nd-ink);
+  text-decoration: underline;
+  text-decoration-color: var(--nd-slate);
+  text-underline-offset: 0.2em;
+}
+.agent-ways code {
+  font-family: var(--nd-font-mono);
+  font-size: 0.85em;
+}
+.agent-ways .install-cmd {
+  margin: 0.75rem 0 0.6rem;
+  background: var(--nd-surface);
+}
+.agent-ways .install-cmd code {
+  color: var(--nd-ink);
+  font-size: 0.78rem;
 }

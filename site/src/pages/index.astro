@@ -9,6 +9,8 @@ import sectionsCss from "../styles/landing-sections.css?url";
 import MitiBarArt from "../components/landing/MitiBarArt.astro";
 import MonthLengths from "../components/landing/MonthLengths.astro";
 import LangIcon from "../components/landing/LangIcon.astro";
+import AgentChat from "../components/landing/AgentChat.astro";
+import { AGENT_SKILL, CLI_VERSION, mcpClients, mcpTools } from "../data/cli";
 import { downloads, formatCount } from "../data/downloads";
 import { competitorCount, formatNs, languages, nearest } from "../data/benchmarks";
 import { DATA_ERROR_FORM, HUB, MITIBAR_RELEASE, MITIBAR_VERSION, PATRO, ports, repoUrl, versionLine } from "../data/ports";
@@ -488,6 +490,49 @@ const jsonLd = {
     </div>
   </section>
 
+  <section class="section band agents" id="agents" aria-labelledby="agents-title">
+    <div class="wrap agents-grid">
+      <div class="section-head">
+        <h2 id="agents-title">For AI agents</h2>
+        <p>
+          Ask a language model for a Bikram Sambat date and it often guesses. NepDate gives agents the calendar's real
+          answers, on your machine.
+        </p>
+        <dl class="agent-ways">
+          <div>
+            <dt>An MCP server</dt>
+            <dd>
+              <code translate="no">nepdate mcp</code> gives an agent {mcpTools.length} read-only tools: conversion, tithi,
+              holidays, fiscal years and date arithmetic. In Claude Code it is one line:
+              <span class="install-cmd">
+                <code translate="no">{mcpClients[0].code}</code>
+                <button type="button" class="copy" data-copy={mcpClients[0].code} aria-label="Copy the Claude Code command">
+                  Copy
+                </button>
+              </span>
+              <a href="/cli/#agents">Set it up in Claude Desktop, Cursor, VS Code or Windsurf</a>
+            </dd>
+          </div>
+          <div>
+            <dt>Docs a coding agent can read</dt>
+            <dd>
+              <a href="/llms.txt">llms.txt</a> lists every page and <a href="/llms-full.txt">llms-full.txt</a> holds the
+              whole documentation, so an agent can check the API in your language before it writes the code.
+            </dd>
+          </div>
+          <div>
+            <dt>A skill for agents with a shell</dt>
+            <dd>
+              The <a href={AGENT_SKILL}>nepdate skill</a> teaches the commands and their JSON, for agents that run
+              programs instead of calling tools.
+            </dd>
+          </div>
+        </dl>
+      </div>
+      <AgentChat />
+    </div>
+  </section>
+
   <section class="section patro" aria-labelledby="patro-title">
     <svg class="moons" viewBox="0 0 640 40" aria-hidden="true" focusable="false">
       {
@@ -599,11 +644,11 @@ const jsonLd = {
         <p class="note">Free for Windows, macOS and Linux. Not code-signed yet; the release notes say how to open and verify it.</p>
         <div class="cli-app">
           <h3>
-            In your terminal <span class="soon">Coming soon</span>
+            In your terminal {CLI_VERSION === null && <span class="soon">Coming soon</span>}
           </h3>
           <p>
             <code translate="no">nepdate</code> converts dates, prints the month with its holidays, and answers scripts
-            and AI agents in JSON or over MCP. <a href="/cli/">See the command-line tool</a>.
+            and AI agents in JSON or over MCP. <a href="/cli/">Get the command-line tool</a>.
           </p>
         </div>
         <div class="phone">

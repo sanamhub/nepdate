@@ -1,0 +1,258 @@
+---
+// An AI agent answering a calendar question with `nepdate mcp`: the question, the tool call and
+// the server's answer, recorded from the binary (scripts/cli-transcripts.ts), then the reply. On
+// the /cli page and the home page. When it scrolls into view the turns arrive in order, once;
+// without JavaScript, or with reduced motion, the whole conversation is there from the start.
+import { agentExample, transcriptDay } from "../../data/cli";
+
+interface Props {
+  class?: string;
+}
+const { class: className } = Astro.props;
+const { question, tool, args, days, reply } = agentExample;
+---
+
+<figure class:list={["agent-chat", className]} data-agent-chat>
+  <ol class="agent-turns">
+    <li class="agent-turn agent-you">
+      <span class="agent-who">You</span>
+      <p>{question}</p>
+    </li>
+    <li class="agent-turn agent-tool">
+      <span class="agent-who">
+        <span class="agent-server" translate="no">nepdate mcp</span>
+      </span>
+      <div class="agent-call">
+        <p class="agent-call-head" translate="no">
+          <span class="agent-fn">{tool}</span><span class="agent-args">{args}</span>
+          <span class="agent-status" aria-hidden="true"></span>
+        </p>
+        <ul class="agent-result" translate="no">
+          {
+            days.map((d) => (
+              <li>
+                <span class="agent-date">{d.bs}</span>
+                <span>{d.weekday.slice(0, 3)}</span>
+                <span>in {d.away} days</span>
+                <span class="agent-events">{d.events.join(", ")}</span>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </li>
+    <li class="agent-turn agent-reply">
+      <span class="agent-who">Agent</span>
+      <p>{reply}</p>
+    </li>
+  </ol>
+  <figcaption>
+    An agent with <code translate="no">nepdate mcp</code> connected, on {transcriptDay} BS. The tool call and its answer
+    are the server's own; the question and reply are an example.
+  </figcaption>
+</figure>
+
+<script>
+  // Arm the conversation only where it can play: with motion allowed and the observer available.
+  // It plays once, the first time at least a third of it is on screen.
+  const motion = window.matchMedia("(prefers-reduced-motion: no-preference)").matches;
+  if (motion && "IntersectionObserver" in window) {
+    for (const chat of document.querySelectorAll<HTMLElement>("[data-agent-chat]")) {
+      // Already on screen at load: leave it whole rather than blank it and replay it.
+      const box = chat.getBoundingClientRect();
+      if (box.top < window.innerHeight && box.bottom > 0) continue;
+      chat.classList.add("is-armed");
+      const seen = new IntersectionObserver(
+        (entries) => {
+          if (!entries.some((e) => e.isIntersecting)) return;
+          chat.classList.add("is-live");
+          seen.disconnect();
+        },
+        { threshold: 0.35 },
+      );
+      seen.observe(chat);
+    }
+  }
+</script>
+
+<style>
+  /* A transcript, not chat bubbles: each turn is a row with who spoke on the left, ruled like the
+     page's tables. The tool call sits in the terminal's mono on the sunken ground, with the
+     server's answer under it, so the one fact the agent did not make up is the one that looks
+     like the command line. */
+  .agent-chat {
+    min-width: 0;
+    margin: 0;
+  }
+  .agent-turns {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    border: 1px solid var(--nd-hairline);
+    border-radius: 14px;
+    background: var(--nd-raised);
+    box-shadow:
+      0 1px 2px rgb(40 24 12 / 0.06),
+      0 18px 40px -22px rgb(40 24 12 / 0.3);
+    overflow: hidden;
+  }
+  .agent-turn {
+    display: grid;
+    grid-template-columns: 6.5rem minmax(0, 1fr);
+    gap: 0.4rem 1rem;
+    padding: 1rem clamp(1rem, 3vw, 1.4rem);
+    border-top: 1px solid var(--nd-hairline);
+  }
+  .agent-turn:first-child {
+    border-top: 0;
+  }
+  @media (max-width: 34rem) {
+    .agent-turn {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+  .agent-who {
+    color: var(--nd-ink-muted);
+    font-size: var(--nd-step--1);
+    font-weight: 600;
+    line-height: 1.6;
+  }
+  .agent-turn p {
+    margin: 0;
+    line-height: 1.6;
+  }
+  .agent-you p {
+    font-weight: 600;
+  }
+  .agent-tool {
+    background: var(--nd-sunken);
+  }
+  .agent-server {
+    font-family: var(--nd-font-mono);
+    font-size: 0.78rem;
+    color: var(--nd-slate);
+  }
+  .agent-call {
+    min-width: 0;
+    font-family: var(--nd-font-mono);
+    font-size: 0.78rem;
+    line-height: 1.6;
+  }
+  .agent-call-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0 0.4rem;
+  }
+  .agent-fn {
+    font-weight: 700;
+  }
+  .agent-args {
+    color: var(--nd-ink-muted);
+  }
+  /* A tick once the server has answered. */
+  .agent-status {
+    position: relative;
+    width: 0.95rem;
+    height: 0.95rem;
+    margin-left: auto;
+    border-radius: 50%;
+    background: var(--nd-slate);
+  }
+  .agent-status::after {
+    content: "";
+    position: absolute;
+    left: 0.33rem;
+    top: 0.2rem;
+    width: 0.22rem;
+    height: 0.42rem;
+    border: solid var(--nd-surface);
+    border-width: 0 0.11rem 0.11rem 0;
+    transform: rotate(45deg);
+  }
+  .agent-result {
+    margin: 0.5rem 0 0;
+    padding: 0.5rem 0 0;
+    list-style: none;
+    border-top: 1px dashed var(--nd-line);
+  }
+  .agent-result li {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 0.9rem;
+  }
+  .agent-date {
+    color: var(--nd-sindoor);
+    font-weight: 700;
+  }
+  .agent-events {
+    flex-basis: 100%;
+    color: var(--nd-ink-muted);
+    overflow-wrap: anywhere;
+  }
+  .agent-result li + li {
+    margin-top: 0.35rem;
+  }
+  .agent-chat figcaption {
+    margin-top: 0.75rem;
+    color: var(--nd-ink-muted);
+    font-size: var(--nd-step--1);
+    line-height: 1.55;
+  }
+  .agent-chat figcaption code {
+    font-family: var(--nd-font-mono);
+    font-size: 0.92em;
+  }
+
+  /* The one reveal: question, then the call with a pulse while it waits, the answer, the reply. */
+  @media (prefers-reduced-motion: no-preference) {
+    .agent-chat.is-armed .agent-turn,
+    .agent-chat.is-armed .agent-result,
+    .agent-chat.is-armed .agent-status {
+      opacity: 0;
+    }
+    .agent-chat.is-live .agent-turn {
+      animation: agent-in 0.45s cubic-bezier(0.2, 0.7, 0.2, 1) forwards;
+    }
+    .agent-chat.is-live .agent-tool {
+      animation-delay: 0.7s;
+    }
+    .agent-chat.is-live .agent-reply {
+      animation-delay: 2.1s;
+    }
+    .agent-chat.is-live .agent-call-head .agent-fn {
+      animation: agent-wait 0.5s ease-in-out 0.9s 2 alternate;
+    }
+    .agent-chat.is-live .agent-result {
+      animation: agent-in 0.4s ease-out 1.6s forwards;
+    }
+    .agent-chat.is-live .agent-status {
+      animation: agent-tick 0.3s ease-out 1.55s forwards;
+    }
+  }
+  @keyframes agent-in {
+    from {
+      opacity: 0;
+      transform: translateY(0.4rem);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+  @keyframes agent-wait {
+    to {
+      color: var(--nd-slate);
+    }
+  }
+  @keyframes agent-tick {
+    from {
+      opacity: 0;
+      transform: scale(0.4);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+</style>
