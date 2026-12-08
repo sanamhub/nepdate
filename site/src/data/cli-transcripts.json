@@ -1,5 +1,5 @@
 {
-  "version": "nepdate 1.0.0-rc.1",
+  "version": "nepdate 1.0.0",
   "today": "2081-04-15",
   "transcripts": [
     {
@@ -22,5 +22,82 @@
       "command": "nepdate to-bs 2024-07-30 --json",
       "output": "{\n  \"schema\": 1,\n  \"input\": \"2024-07-30\",\n  \"bs\": \"2081-04-15\",\n  \"ad\": \"2024-07-30\",\n  \"weekday\": {\n    \"en\": \"Tuesday\",\n    \"ne\": \"मङ्गलवार\"\n  }\n}"
     }
-  ]
+  ],
+  "agent": {
+    "tool": "next_holidays",
+    "arguments": {
+      "count": 2
+    },
+    "result": {
+      "days": [
+        {
+          "ad": "2024-08-04",
+          "bs": "2081-04-20",
+          "days_away": 5,
+          "events": [
+            {
+              "en": "Bhoto Jatra (Valley Holiday)",
+              "ne": "भोटो जात्रा (उपत्यका विदा)"
+            }
+          ],
+          "public_holiday": true,
+          "tithi": {
+            "en": "Aunsi",
+            "ne": "औंसी"
+          },
+          "weekday": {
+            "en": "Sunday",
+            "ne": "आइतवार"
+          }
+        },
+        {
+          "ad": "2024-08-19",
+          "bs": "2081-05-03",
+          "days_away": 20,
+          "events": [
+            {
+              "en": "Janai Purnima",
+              "ne": "जनै पूर्णिमा"
+            },
+            {
+              "en": "Raksha Bandhan",
+              "ne": "रक्षा बन्धन"
+            },
+            {
+              "en": "Kwati Eating Day",
+              "ne": "क्वाति खाने दिन"
+            },
+            {
+              "en": "Purnima Brata",
+              "ne": "पूर्णिमा व्रत"
+            },
+            {
+              "en": "Rishitarpani",
+              "ne": "ऋषितर्पणी"
+            },
+            {
+              "en": "Sanskrit Day",
+              "ne": "संस्कृत दिवस"
+            },
+            {
+              "en": "World Photography Day",
+              "ne": "विश्व फोटोग्राफी दिवस"
+            }
+          ],
+          "public_holiday": true,
+          "tithi": {
+            "en": "Purnima",
+            "ne": "पूर्णिमा"
+          },
+          "weekday": {
+            "en": "Monday",
+            "ne": "सोमवार"
+          }
+        }
+      ],
+      "from": "2081-04-15",
+      "schema": 1,
+      "to": "2081-05-03"
+    }
+  }
 }

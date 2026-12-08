@@ -2,6 +2,7 @@
 // for `/` when a client asks for text/markdown. Built from the same ports.ts as the HTML page, so
 // the install lines cannot drift.
 import type { APIRoute } from "astro";
+import { AGENT_SKILL, mcpClients, mcpTools } from "../data/cli";
 import { DATA_ERROR_FORM, HUB, MITIBAR_VERSION, PATRO, ports, versionLine } from "../data/ports";
 
 export const GET: APIRoute = ({ site }) => {
@@ -25,6 +26,12 @@ export const GET: APIRoute = ({ site }) => {
     "## Install the core",
     "",
     ...install,
+    "",
+    "## For AI agents",
+    "",
+    `- MCP server: \`nepdate mcp\` from the command-line tool gives an agent ${mcpTools.length} read-only calendar tools (conversion, tithi, holidays, fiscal years, date arithmetic), offline. In Claude Code: \`${mcpClients[0].code}\`. Other clients: ${url("/cli/#agents")}`,
+    `- Docs for coding agents: ${url("/llms.txt")} lists every page; ${url("/llms-full.txt")} is the whole documentation.`,
+    `- Skill for agents with a shell: ${AGENT_SKILL}`,
     "",
     "## Where to go next",
     "",

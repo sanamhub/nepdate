@@ -4,7 +4,8 @@
 //   bun scripts/cli-transcripts.ts <path-to-nepdate>
 //
 // "Today" is fixed with NEPDATE_TODAY, so the transcripts do not go stale; the page says which
-// day they show. Writes src/data/cli-transcripts.json.
+// day they show. It also asks `nepdate mcp` one question, for the agent example on /cli and the
+// home page. Writes src/data/cli-transcripts.json.
 import { spawnSync } from "node:child_process";
 import { writeFileSync } from "node:fs";
 
@@ -33,6 +34,26 @@ const transcripts = commands.map(({ id, args }) => {
   return { id, command: ["nepdate", ...args].join(" "), output: run.stdout.trimEnd() };
 });
 
+// The agent example: one tool call over MCP, as an agent would make it, and the server's answer.
+const agentCall = { name: "next_holidays", arguments: { count: 2 } };
+const rpc = [
+  { jsonrpc: "2.0", id: 0, method: "initialize", params: { protocolVersion: "2025-06-18", capabilities: {}, clientInfo: { name: "site", version: "0" } } },
+  { jsonrpc: "2.0", method: "notifications/initialized" },
+  { jsonrpc: "2.0", id: 1, method: "tools/call", params: agentCall },
+];
+const mcp = spawnSync(binary, ["mcp"], {
+  encoding: "utf8",
+  env: { ...env, NEPDATE_TODAY: TODAY },
+  input: rpc.map((m) => `${JSON.stringify(m)}\n`).join(""),
+});
+const reply = mcp.stdout
+  .split("\n")
+  .filter(Boolean)
+  .map((line) => JSON.parse(line))
+  .find((m) => m.id === 1);
+if (!reply?.result?.structuredContent) throw new Error(`nepdate mcp gave no answer: ${mcp.stdout}${mcp.stderr}`);
+const agent = { tool: agentCall.name, arguments: agentCall.arguments, result: reply.result.structuredContent };
+
 const out = new URL("../src/data/cli-transcripts.json", import.meta.url);
-writeFileSync(out, `${JSON.stringify({ version, today: TODAY, transcripts }, null, 2)}\n`);
+writeFileSync(out, `${JSON.stringify({ version, today: TODAY, transcripts, agent }, null, 2)}\n`);
 console.log(`Wrote ${transcripts.length} transcripts from ${version}.`);

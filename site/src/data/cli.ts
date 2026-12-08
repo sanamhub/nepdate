@@ -2,6 +2,7 @@
 // and numbers are copied from the nepdate-cli README; the terminal is recorded from the binary
 // (scripts/cli-transcripts.ts). The tool has its own version line, outside spec/versions.json.
 import transcriptsJson from "./cli-transcripts.json";
+import { monthName } from "nepdate-core";
 import { ansiToHtml } from "../scripts/ansi";
 
 export const CLI_REPO = "https://github.com/sanamhub/nepdate-cli";
@@ -11,7 +12,7 @@ const raw = "https://raw.githubusercontent.com/sanamhub/nepdate-cli/main";
  * The released version, or null before the first release. While it is null the page says the
  * install scripts are coming soon and offers the build from source, which works today.
  */
-export const CLI_VERSION: string | null = null;
+export const CLI_VERSION: string | null = "1.0.0";
 
 export const CLI_RELEASES = `${CLI_REPO}/releases`;
 export const JSON_SCHEMA_DOC = `${CLI_REPO}/blob/main/docs/json.md`;
@@ -26,8 +27,8 @@ export const install = {
 export interface Transcript {
   id: string;
   command: string;
-  /** The output as HTML, with the tool's colours as t-* classes. */
-  html: string;
+  /** The output as HTML, one entry per line, with the tool's colours as t-* classes. */
+  lines: string[];
 }
 
 /** The day the transcripts treat as today, and the tool version that printed them. */
@@ -36,8 +37,37 @@ export const transcriptVersion: string = transcriptsJson.version;
 export const transcripts: Transcript[] = transcriptsJson.transcripts.map((t) => ({
   id: t.id,
   command: t.command,
-  html: ansiToHtml(t.output),
+  // The tool resets its colours before each line break, so each line converts on its own and the
+  // page can show the output a line at a time.
+  lines: t.output.split("\n").map(ansiToHtml),
 }));
+/**
+ * The agent example on /cli and the home page: a question, the tool call an agent makes for it, the
+ * answer `nepdate mcp` gave (recorded with the transcripts), and a reply written from that answer.
+ */
+const agentDays = transcriptsJson.agent.result.days.map((d) => {
+  const [, month, day] = d.bs.split("-").map(Number);
+  const ad = new Date(`${d.ad}T00:00:00Z`);
+  return {
+    bs: d.bs,
+    weekday: d.weekday.en,
+    away: d.days_away,
+    events: d.events.map((e) => e.en),
+    // "Shrawan 20 (4 August)", for the reply.
+    spoken: `${monthName(month)} ${day} (${ad.getUTCDate()} ${ad.toLocaleString("en-GB", { month: "long", timeZone: "UTC" })})`,
+  };
+});
+const [soonest, after] = agentDays;
+export const agentExample = {
+  question: "Any public holidays in the next three weeks? I'm planning a trip to Kathmandu.",
+  tool: transcriptsJson.agent.tool,
+  args: JSON.stringify(transcriptsJson.agent.arguments),
+  days: agentDays,
+  reply:
+    `Yes, two. ${soonest.events[0]} is on ${soonest.weekday}, ${soonest.spoken}, in ${soonest.away} days. ` +
+    `${after.events[0]} follows on ${after.weekday}, ${after.spoken}, in ${after.away} days.`,
+};
+
 /** The JSON transcript without colour codes, for the agents section and the Markdown page. */
 export const jsonExample = transcriptsJson.transcripts.find((t) => t.id === "json");
 
