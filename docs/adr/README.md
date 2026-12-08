@@ -18,6 +18,7 @@ repository. Immutable once accepted; supersede with a new ADR.
 | [0011](0011-performance-work-before-1.0.md) | Performance work lands between 1.0.0-rc.1 and 1.0.0 | Accepted (amends 0009 decision 4 for 1.0.0 only) |
 | [0012](0012-import-month-lengths-from-the-month-table.md) | Import month lengths from C# NepDate's month table | Accepted (amends 0002 decision 5) |
 | [0013](0013-bun-for-the-websites.md) | Bun runs the websites' tooling | Accepted (amends 0005 decision 1 and 0010 decision 5) |
+| [0014](0014-command-line-tool.md) | The nepdate command-line tool, an app outside the SDK line | Proposed |
 
 New ADR: copy the shape of 0001 (Status, Date, Approved by, Context, Decision, Consequences,
 Alternatives considered) as `NNNN-kebab-title.md`.

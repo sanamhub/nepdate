@@ -33,6 +33,7 @@ export const GET: APIRoute = ({ site }) => {
     `- Date picker for the browser: ${url("/docs/datepicker/")}`,
     `- Online patro, a page for every month and day: ${PATRO}`,
     `- MitiBar ${MITIBAR_VERSION}, the desktop calendar: ${url("/mitibar/")}`,
+    `- nepdate, the command-line tool, with JSON and an MCP server for agents: ${url("/cli/")}`,
     `- Performance against other libraries: ${url("/docs/project/performance/")}`,
     `- Source, data and spec: ${HUB}`,
     `- Report a wrong date, holiday or tithi: ${DATA_ERROR_FORM}`,

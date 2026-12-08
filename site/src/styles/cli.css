@@ -1,0 +1,448 @@
+/* The command-line tool's page. It uses the NepDate tokens and adds one object: a terminal drawn
+   in the site's own paper and ink rather than a black screen, so the tool reads as part of the
+   family. The output inside is the tool's, with its colours mapped to the site's: bold stays bold,
+   dim is the muted ink, red (Saturdays and holidays) is sindoor, and today is reversed, as the
+   terminal shows it.
+
+   Nothing moves on its own. The tabs over the terminal are the commands; picking one shows its
+   output at once. */
+
+.cli-hero {
+  padding-block: clamp(3rem, 7vw, 5.5rem) clamp(3.5rem, 8vw, 6rem);
+}
+.cli-hero-grid {
+  display: grid;
+  gap: clamp(2.5rem, 5vw, 4rem);
+  align-items: center;
+}
+@media (min-width: 62rem) {
+  .cli-hero-grid {
+    grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+  }
+}
+.cli-copy {
+  min-width: 0;
+}
+.cli-brand {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin: 0 0 1.75rem;
+  font-weight: 650;
+  font-size: var(--nd-step-1);
+}
+.cli-hero h1 {
+  margin: 0;
+  font-size: var(--nd-step-display);
+  line-height: 1.02;
+  font-weight: 700;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+}
+.cli-hero .lede {
+  max-width: 34rem;
+  margin: 1.5rem 0 0;
+  color: var(--nd-ink-muted);
+  font-size: var(--nd-step-1);
+  line-height: 1.6;
+}
+.cli-hero .lede code {
+  color: var(--nd-ink);
+  font-family: var(--nd-font-mono);
+  font-size: 0.92em;
+}
+.cli-meta {
+  margin: 1.25rem 0 0;
+  color: var(--nd-ink-muted);
+  font-size: var(--nd-step--1);
+}
+
+/* The terminal. The tab row is the window's title bar; each tab is a command. */
+
+.cli-term {
+  min-width: 0;
+  margin: 0;
+}
+.cli-term-tabs {
+  display: flex;
+  overflow-x: auto;
+  scrollbar-width: none;
+  border: 1px solid var(--nd-hairline);
+  border-top: 2px solid var(--nd-ink);
+  border-bottom: 0;
+  border-radius: var(--nd-radius-l) var(--nd-radius-l) 0 0;
+  background: var(--nd-sunken);
+}
+.cli-term-tabs::-webkit-scrollbar {
+  display: none;
+}
+.cli-term-tabs [role="tab"] {
+  flex: none;
+  padding: 0.7rem 1rem 0.65rem;
+  border: 0;
+  border-right: 1px solid var(--nd-hairline);
+  background: none;
+  color: var(--nd-ink-muted);
+  font-family: var(--nd-font-mono);
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+.cli-term-tabs [role="tab"]:hover {
+  color: var(--nd-ink);
+}
+.cli-term-tabs [role="tab"][aria-selected="true"] {
+  background: var(--nd-raised);
+  color: var(--nd-ink);
+  font-weight: 600;
+}
+.cli-term [role="tabpanel"] {
+  border: 1px solid var(--nd-hairline);
+  border-top: 0;
+  border-radius: 0 0 var(--nd-radius-l) var(--nd-radius-l);
+  background: var(--nd-raised);
+}
+.cli-term [role="tabpanel"]:focus-visible {
+  outline: 2px solid var(--nd-slate);
+  outline-offset: 2px;
+}
+.cli-term pre,
+.cli-pre {
+  margin: 0;
+  font-family: var(--nd-font-mono);
+  font-size: clamp(0.72rem, 0.62rem + 0.35vw, 0.86rem);
+  line-height: 1.6;
+  color: var(--nd-ink);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.cli-term pre {
+  /* Room for the tallest transcript, so switching commands does not move the page. */
+  min-height: calc(12 * 1.6em + 2.4rem);
+  padding: 1.1rem clamp(1rem, 3vw, 1.6rem) 1.3rem;
+}
+.cli-term figcaption {
+  margin-top: 0.75rem;
+  color: var(--nd-ink-muted);
+  font-size: var(--nd-step--1);
+}
+.t-prompt {
+  color: var(--nd-slate);
+  user-select: none;
+}
+.t-cmd {
+  font-weight: 650;
+}
+.t-bold {
+  font-weight: 700;
+}
+.t-dim {
+  color: var(--nd-ink-muted);
+}
+.t-red {
+  color: var(--nd-sindoor);
+}
+.t-today {
+  border-radius: 3px;
+  background: var(--nd-ink);
+  color: var(--nd-surface);
+}
+
+/* Install: the tabs and command rows are the home page's; the rest is plain text. */
+
+.cli-get {
+  padding: 0;
+  overflow: hidden;
+}
+.cli-get [role="tab"] {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+.cli-get [role="tabpanel"] {
+  padding: 1.25rem 1.5rem 1.5rem;
+}
+.cli-get .install-cmd code {
+  font-family: var(--nd-font-mono);
+  font-size: 0.82rem;
+}
+.cli-get .install-kind {
+  font-family: var(--nd-font-mono);
+}
+.cli-note {
+  margin: 0.9rem 0 0;
+  color: var(--nd-ink-muted);
+  font-size: var(--nd-step--1);
+  line-height: 1.6;
+}
+.cli-install-more {
+  display: grid;
+  gap: 1.5rem 2.5rem;
+  margin-top: 2.5rem;
+}
+@media (min-width: 52rem) {
+  .cli-install-more {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+.cli-install-more h3,
+.cli-archives h3,
+.cli-flags h3,
+.cli-mcp h3 {
+  margin: 0;
+  font-size: var(--nd-step-1);
+  font-weight: 650;
+}
+.cli-install-more p {
+  margin: 0.5rem 0 0;
+  color: var(--nd-ink-muted);
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+.cli-archives {
+  margin-top: 2.5rem;
+}
+.cli-archives ul {
+  margin: 0.75rem 0 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--nd-hairline);
+}
+.cli-archives li {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.35rem 1.5rem;
+  padding: 0.75rem 0;
+  border-bottom: 1px solid var(--nd-hairline);
+}
+.cli-files {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 1rem;
+  font-family: var(--nd-font-mono);
+  font-size: 0.8rem;
+}
+.cli-files code {
+  color: var(--nd-ink-muted);
+}
+
+/* Commands: a two-column table, the command set in the terminal's type. */
+
+.cli-commands {
+  display: grid;
+  gap: 3rem;
+  align-items: start;
+}
+@media (min-width: 62rem) {
+  .cli-commands {
+    grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
+  }
+}
+.cli-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.cli-table th {
+  padding: 0 1rem 0.6rem 0;
+  border-bottom: 2px solid var(--nd-ink);
+  color: var(--nd-ink-muted);
+  font-size: var(--nd-step--1);
+  font-weight: 600;
+  text-align: left;
+}
+.cli-table td {
+  padding: 0.6rem 1rem 0.6rem 0;
+  border-bottom: 1px solid var(--nd-hairline);
+  vertical-align: baseline;
+  line-height: 1.5;
+}
+.cli-table td:first-child {
+  width: 55%;
+}
+.cli-table code,
+.cli-flags code,
+.cli-tools code {
+  font-family: var(--nd-font-mono);
+  font-size: 0.8rem;
+  overflow-wrap: anywhere;
+}
+.cli-table td:last-child {
+  color: var(--nd-ink-muted);
+}
+.cli-flags dl {
+  margin: 0.75rem 0 0;
+}
+.cli-flags div {
+  padding: 0.6rem 0;
+  border-bottom: 1px solid var(--nd-hairline);
+}
+.cli-flags dd {
+  margin: 0.2rem 0 0;
+  color: var(--nd-ink-muted);
+  font-size: var(--nd-step--1);
+}
+@media (max-width: 40rem) {
+  .cli-table thead {
+    display: none;
+  }
+  .cli-table tr {
+    display: block;
+    padding: 0.6rem 0;
+    border-bottom: 1px solid var(--nd-hairline);
+  }
+  .cli-table td {
+    display: block;
+    width: auto !important;
+    padding: 0;
+    border: 0;
+  }
+}
+
+/* Scripts and agents: the JSON on the left, the MCP settings on the right. */
+
+.cli-agents {
+  display: grid;
+  gap: 2.5rem;
+  align-items: start;
+}
+@media (min-width: 62rem) {
+  .cli-agents {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+  }
+}
+.cli-json .cli-pre {
+  padding: 1.1rem 1.3rem;
+  border: 1px solid var(--nd-hairline);
+  border-radius: var(--nd-radius-l);
+  background: var(--nd-surface);
+}
+.cli-json p {
+  margin: 1rem 0 0;
+  color: var(--nd-ink-muted);
+  line-height: 1.6;
+}
+.cli-json code {
+  font-family: var(--nd-font-mono);
+  font-size: 0.85em;
+}
+.cli-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.5rem;
+}
+.cli-links a {
+  font-weight: 600;
+}
+.cli-mcp {
+  padding: 0;
+  overflow: hidden;
+}
+.cli-mcp h3 {
+  padding: 1.25rem 1.5rem 0.25rem;
+}
+.cli-mcp [role="tabpanel"] {
+  padding: 1.1rem 1.5rem 0;
+}
+.cli-mcp [role="tabpanel"] > p {
+  margin: 0;
+  color: var(--nd-ink-muted);
+  font-size: var(--nd-step--1);
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+.cli-snippet {
+  display: flex;
+  align-items: stretch;
+  margin-top: 0.75rem;
+  border: 1px solid var(--nd-hairline);
+  border-radius: var(--nd-radius-m);
+  background: var(--nd-sunken);
+}
+.cli-snippet pre {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  padding: 0.75rem 0.9rem;
+  overflow-x: auto;
+  font-family: var(--nd-font-mono);
+  font-size: 0.78rem;
+  line-height: 1.55;
+}
+.cli-snippet .copy {
+  align-self: stretch;
+}
+.cli-tools {
+  margin-top: 1.25rem;
+  padding: 1.1rem 1.5rem 1.4rem;
+  border-top: 1px solid var(--nd-hairline);
+}
+.cli-tools p {
+  margin: 0;
+  color: var(--nd-ink-muted);
+  font-size: var(--nd-step--1);
+}
+.cli-tools ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin: 0.75rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+.cli-tools li {
+  padding: 0.15rem 0.5rem;
+  border: 1px solid var(--nd-hairline);
+  border-radius: var(--nd-radius-s);
+  background: var(--nd-sunken);
+}
+
+/* Small and quick: the MitiBar page's ledger of four figures. */
+
+.cli-numbers {
+  display: grid;
+  margin: 0;
+  border-top: 1px solid var(--nd-hairline);
+}
+@media (min-width: 48rem) {
+  .cli-numbers {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+.cli-numbers div {
+  padding: 1.25rem 1.25rem 1.25rem 0;
+  border-bottom: 1px solid var(--nd-hairline);
+}
+.cli-numbers dt {
+  font-size: var(--nd-step-3);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+}
+.cli-numbers dd {
+  margin: 0.25rem 0 0;
+  color: var(--nd-ink-muted);
+}
+
+/* More. */
+
+.cli-more-grid {
+  display: grid;
+  gap: 2.5rem 4rem;
+}
+@media (min-width: 52rem) {
+  .cli-more-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+.cli-more h2 {
+  margin: 0;
+  font-size: var(--nd-step-2);
+  line-height: 1.15;
+  letter-spacing: -0.025em;
+}
+.cli-more p {
+  max-width: 38rem;
+  margin: 0.9rem 0 0;
+  color: var(--nd-ink-muted);
+  line-height: 1.65;
+}

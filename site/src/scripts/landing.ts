@@ -4,6 +4,7 @@ import { NepaliDate, NepDateError, monthName, toNepaliDigits } from "nepdate-cor
 import "nepdate-datepicker/define";
 import type { NepDateInputElement } from "nepdate-datepicker";
 import { changa } from "./changa";
+import { copyButtons, tabs } from "./ui";
 
 const adLong = new Intl.DateTimeFormat("en-GB", {
   weekday: "long",
@@ -48,44 +49,6 @@ function showHoliday(today: NepaliDate) {
   const found = holidays.find(([day]) => day === today.toJSON());
   chip.hidden = !found;
   chip.textContent = found ? `Public holiday${found[1] ? `: ${found[1]}` : ""}` : "";
-}
-
-function tabs(root: HTMLElement) {
-  const list = Array.from(root.querySelectorAll<HTMLButtonElement>('[role="tab"]'));
-  const select = (tab: HTMLButtonElement, focus: boolean) => {
-    for (const other of list) {
-      const on = other === tab;
-      other.setAttribute("aria-selected", String(on));
-      other.tabIndex = on ? 0 : -1;
-      const panel = document.getElementById(other.getAttribute("aria-controls") ?? "");
-      if (panel) panel.hidden = !on;
-    }
-    if (focus) tab.focus();
-  };
-  list.forEach((tab, i) => {
-    tab.addEventListener("click", () => select(tab, false));
-    tab.addEventListener("keydown", (event) => {
-      const moves: Record<string, number> = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: list.length - 1 };
-      const to = moves[event.key];
-      if (to === undefined) return;
-      event.preventDefault();
-      select(list[(to + list.length) % list.length], true);
-    });
-  });
-}
-
-function copyButtons() {
-  for (const button of document.querySelectorAll<HTMLButtonElement>("[data-copy]")) {
-    button.addEventListener("click", async () => {
-      try {
-        await navigator.clipboard.writeText(button.dataset.copy ?? "");
-        button.textContent = "Copied";
-      } catch {
-        button.textContent = "Select and copy";
-      }
-      setTimeout(() => (button.textContent = "Copy"), 1600);
-    });
-  }
 }
 
 /** nepdate-patro is about 25 KB compressed, so it loads only when a date is converted. */
@@ -410,7 +373,7 @@ function tickAtNepalMidnight() {
 showToday();
 tickAtNepalMidnight();
 monthSpans();
-document.querySelectorAll<HTMLElement>("[data-tabs]").forEach(tabs);
+document.querySelectorAll<HTMLElement>("[data-tabs]").forEach((root) => tabs(root));
 copyButtons();
 changa();
 const form = document.querySelector<HTMLFormElement>("[data-converter]");

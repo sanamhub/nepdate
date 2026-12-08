@@ -107,6 +107,7 @@ export default defineConfig({
           label: "Apps",
           items: [
             { label: "MitiBar", link: "/docs/apps/mitibar/" },
+            { label: "Command line", link: "/docs/apps/cli/" },
             { label: "Mobile", link: "/docs/apps/mobile/" },
           ],
         },
@@ -123,7 +124,7 @@ export default defineConfig({
       ],
       plugins: [
         // The landing page is a custom page the validator can't see into; its anchors are listed here.
-        starlightLinksValidator({ errorOnLocalLinks: true, exclude: ["/", "/#convert", "/#languages", "/#mitibar", "/#performance"] }),
+        starlightLinksValidator({ errorOnLocalLinks: true, exclude: ["/", "/#convert", "/#languages", "/#mitibar", "/#performance", "/cli/"] }),
         starlightLlmsTxt({
           projectName: "NepDate",
           description: `Bikram Sambat (Nepali calendar) date libraries for ${languageList} with the same behaviour in every language, built from one shared dataset and spec.`,
@@ -142,6 +143,8 @@ export default defineConfig({
             "- Get the same answer in several languages: every port is tested against the same 109,212 days and the C# library.",
             "",
             "How to call it: install the core package for the project's language (below), then follow that language's guide at https://nepdate.com/docs/<language>/. Each guide's first example converts a date. For a browser date picker, see https://nepdate.com/docs/datepicker/. For a day's tithi or holidays without code, link a page on https://patro.nepdate.com/ (`/YYYY/MM/DD/`).",
+            "",
+            "Without writing code: the `nepdate` command-line tool (https://nepdate.com/cli/) answers the same questions in a terminal, with `--json` output and an MCP server (`nepdate mcp`) for agents.",
             "",
             "Not a fit: Nepal Sambat or other calendars, and official government holiday notices (the patro data is informational).",
             "",

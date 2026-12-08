@@ -4,6 +4,7 @@
 // and the Windows files.
 import { NepaliDate, toNepaliDigits } from "nepdate-core";
 import { type Lang, type Preset, line, presets } from "./mitibar-bar";
+import { detectOs, tabs } from "./ui";
 
 let preset: Preset = presets[0];
 let lang: Lang = "en";
@@ -70,42 +71,16 @@ function controls() {
   }
 }
 
-function detectOs(): "windows" | "macos" | "linux" | null {
-  const platform = (navigator as Navigator & { userAgentData?: { platform?: string } }).userAgentData?.platform ?? navigator.userAgent;
-  if (/win/i.test(platform)) return "windows";
-  if (/mac/i.test(platform) && !/iphone|ipad/i.test(navigator.userAgent)) return "macos";
-  if (/linux|x11/i.test(platform) && !/android/i.test(navigator.userAgent)) return "linux";
-  return null;
-}
-
 function downloads() {
   const root = document.querySelector<HTMLElement>("[data-tabs]");
   if (!root) return;
-  const tabs = Array.from(root.querySelectorAll<HTMLButtonElement>('[role="tab"]'));
-  const select = (tab: HTMLButtonElement, focus: boolean) => {
-    for (const other of tabs) {
-      const on = other === tab;
-      other.setAttribute("aria-selected", String(on));
-      other.tabIndex = on ? 0 : -1;
-      const panel = document.getElementById(other.getAttribute("aria-controls") ?? "");
-      if (panel) panel.hidden = !on;
-    }
-    if (focus) tab.focus();
-  };
-  tabs.forEach((tab, i) => {
-    tab.addEventListener("click", () => select(tab, false));
-    tab.addEventListener("keydown", (event) => {
-      const to = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: tabs.length - 1 }[event.key];
-      if (to === undefined) return;
-      event.preventDefault();
-      select(tabs[(to + tabs.length) % tabs.length], true);
-    });
-  });
+  const select = tabs(root);
+  const list = Array.from(root.querySelectorAll<HTMLButtonElement>('[role="tab"]'));
 
   const os = detectOs();
-  const tab = tabs.find((t) => t.dataset.os === os);
+  const tab = list.find((t) => t.dataset.os === os);
   if (!tab) return;
-  select(tab, false);
+  select(tab);
   const button = document.querySelector<HTMLAnchorElement>("[data-download]");
   if (button) button.textContent = `Download for ${tab.textContent?.trim()}`;
 }

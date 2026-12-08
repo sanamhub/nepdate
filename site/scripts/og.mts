@@ -15,12 +15,15 @@ import { join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import * as chromeLauncher from "chrome-launcher";
 import { brandColours, langIcons, marks } from "../src/data/lang-icons.ts";
+import { ansiToHtml } from "../src/scripts/ansi.ts";
+import cliTranscripts from "../src/data/cli-transcripts.json" with { type: "json" };
 
 const site = fileURLToPath(new URL("../", import.meta.url));
 const hub = join(site, "..");
 const fonts = (pkg: string, file: string) => pathToFileURL(join(site, "node_modules", pkg, "files", file)).href;
 const logo = readFileSync(join(site, "src/assets/nepdate.svg"), "utf8");
 const mitibarIcon = `data:image/png;base64,${readFileSync(join(site, "src/assets/mitibar-icon.png")).toString("base64")}`;
+const cliIcon = `data:image/png;base64,${readFileSync(join(site, "src/assets/cli-icon.png")).toString("base64")}`;
 const popup = `data:image/png;base64,${readFileSync(join(site, "public/mitibar/popup-light.png")).toString("base64")}`;
 
 const names: Record<string, string> = {
@@ -123,6 +126,23 @@ const cards: { out: string; w: number; h: number; html: string }[] = [
       <div class="os">${mark("windows", 30)}${mark("macos", 30)}${mark("linux", 30)}<span>Free for Windows, macOS and Linux</span></div>`),
   },
   {
+    out: join(site, "public/og-cli.png"), w: 1200, h: 630,
+    html: page(1200, 630, `
+      @font-face { font-family: Mono; src: url(${fonts("@fontsource-variable/jetbrains-mono", "jetbrains-mono-latin-wght-normal.woff2")}); font-weight: 100 900; }
+      .term { position: absolute; right: 64px; top: 76px; padding: 26px 30px 28px; background: #fff; border: 1px solid #e7e0d6; border-top: 3px solid #211c17; border-radius: 22px; box-shadow: 0 2px 4px rgb(33 28 23 / .05), 0 30px 60px -24px rgb(33 28 23 / .28); font: 500 21px/1.6 Mono, monospace; white-space: pre; }
+      .t-prompt { color: #3f6383; } .t-cmd, .t-bold { font-weight: 700; } .t-dim { color: #6e655c; } .t-red { color: #c12b2b; }
+      .t-today { background: #211c17; color: #fdfbf8; border-radius: 4px; }
+      .os { position: absolute; left: 80px; bottom: 64px; display: flex; gap: 22px; align-items: center; font-size: 24px; color: #6e655c; }
+      .os svg { color: #211c17; }`,
+      `<div class="brand"><img src="${cliIcon}" alt=""><span>NepDate CLI</span></div>
+      <div class="copy" style="width:520px"><p class="eyebrow">नेपाली मिति, टर्मिनलमा</p>
+      <h1>Nepali dates in your terminal.</h1>
+      <p class="sub">Convert, print the month, find the next holiday. JSON and MCP for AI agents.</p></div>
+      <div class="term"><span class="t-prompt">$ </span><span class="t-cmd">nepdate cal</span>
+${ansiToHtml(cliTranscripts.transcripts.find((t) => t.id === "cal")!.output)}</div>
+      <div class="os">${mark("linux", 30)}${mark("macos", 30)}${mark("windows", 30)}<span>Free and open source</span></div>`),
+  },
+  {
     out: join(hub, "patro/public/og.png"), w: 1200, h: 630,
     html: page(1200, 630, `.url { position: absolute; left: 80px; bottom: 64px; font-size: 26px; font-weight: 600; color: #3f6383; }`,
       `<div class="brand">${logo}<span>NepDate Patro</span></div>
@@ -151,6 +171,7 @@ if (process.argv.includes("--github")) {
     { out: join(out, "nepdate.png"), w: 1280, h: 640, html: repoCard("NepDate", `One calendar dataset and spec for ${languages.length} languages, the patro and the apps.`, sheet(18, "कार्तिक २०८३").replace('class="sheet"', 'class="sheet" style="position:static"'), 560) },
     { out: join(out, "nepdate-php-patro.png"), w: 1280, h: 640, html: repoCard("NepDate Patro for PHP", "Tithi, public holidays and events for the NepDate PHP library.", mark("php", 260)) },
     { out: join(out, "mitibar.png"), w: 1280, h: 640, html: cards[2].html.replace("width: 1200px; height: 630px", "width: 1280px; height: 640px") },
+    { out: join(out, "nepdate-cli.png"), w: 1280, h: 640, html: cards[3].html.replace("width: 1200px; height: 630px", "width: 1280px; height: 640px") },
     { out: join(out, "nepdate-mobile.png"), w: 1280, h: 640, html: repoCard("NepDate for Android and iOS", "Home-screen widgets and the month with tithi and holidays. Coming soon.", `<div style="display:flex;gap:40px">${mark("android", 200)}${mark("macos", 200)}</div>`) },
   );
 }

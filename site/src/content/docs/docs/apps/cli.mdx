@@ -1,0 +1,72 @@
+---
+title: Command line
+description: nepdate, the Bikram Sambat calendar in a terminal, with JSON output and an MCP server for AI agents.
+---
+
+import { Code } from "@astrojs/starlight/components";
+import { CLI_VERSION, install, mcpTools } from "../../../../data/cli";
+
+`nepdate` converts BS dates to AD and back, formats and parses them, prints month calendars, and
+gives the tithi, public holiday and events of a day. Every command can answer in JSON with a fixed
+schema, and `nepdate mcp` serves the same answers to AI agents over the Model Context Protocol.
+
+It is built on the [Rust library](/docs/rust/), adds no calendar logic of its own, and lives in its
+own repository, [sanamhub/nepdate-cli](https://github.com/sanamhub/nepdate-cli), with its own
+version line. The [command-line page](/cli/) has the full command list and the settings for each
+AI client.
+
+## Install
+
+{CLI_VERSION === null && (
+  <p>
+    The first release, 1.0.0, is coming soon. Until it is out the install scripts have nothing to
+    download, so build from source with Rust 1.85 or later:
+  </p>
+)}
+
+<Code code={install.source} lang="sh" />
+
+{CLI_VERSION !== null && (
+  <>
+    <p>Linux and macOS:</p>
+    <Code code={install.unix} lang="sh" />
+    <p>Windows, in PowerShell:</p>
+    <Code code={install.windows} lang="powershell" />
+  </>
+)}
+
+The install scripts download the build for your system, check it against the release's
+`SHA256SUMS`, and put `nepdate` on your PATH. Run the same command again to upgrade.
+
+## Try it
+
+```console
+$ nepdate to-ad 2081-04-15
+2024-07-30
+$ nepdate cal 2081 4
+$ nepdate next -c 3
+$ nepdate to-bs 2024-07-30 --json
+```
+
+Dates are BS unless a command says AD. `nepdate <command> --help` shows every flag with examples.
+
+## For AI agents
+
+Add `nepdate mcp` to the client as a stdio server. In most clients' JSON settings:
+
+```json
+{ "mcpServers": { "nepdate": { "command": "nepdate", "args": ["mcp"] } } }
+```
+
+In Claude Code: `claude mcp add nepdate -- nepdate mcp`.
+
+It offers {mcpTools.length} read-only tools whose results are the same JSON as `--json`. The
+[JSON schema](https://github.com/sanamhub/nepdate-cli/blob/main/docs/json.md) and a
+[skill file](https://github.com/sanamhub/nepdate-cli/blob/main/skills/nepdate/SKILL.md) for agents
+with a shell are in the repository.
+
+## Data
+
+A wrong date, holiday or tithi is a data issue for the
+[NepDate hub](https://github.com/sanamhub/nepdate/issues/new/choose): one fix reaches the tool with
+its next release.

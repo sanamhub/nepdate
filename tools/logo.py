@@ -207,6 +207,7 @@ LANGS = {
     "nepdate-ruby": ("Ruby", "#CC342D", "#FFFFFF"),
     "nepdate-zig": ("Zig", "#F7A41D", "#1A1A1A"),
     "nepdate-mobile": ("App", "#1F2937", "#FFFFFF"),
+    "nepdate-cli": ("CLI", "#0D1117", "#3FB950"),
 }
 
 if __name__ == "__main__":
