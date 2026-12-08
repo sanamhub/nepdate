@@ -1,21 +1,22 @@
 ---
 title: Versions and status
-description: Where every package stands, how versions work across the ports, and what pre-release means here.
+description: Where every package stands and how versions work across the ports.
 ---
 
-import { CSHARP_VERSION, MITIBAR_RELEASE, MITIBAR_VERSION, PYPI_VERSION, RELEASE_VERSION, RUBY_VERSION, versionLine, versions } from "../../../../data/ports";
+import { CSHARP_VERSION, DATEPICKER_VERSION, MITIBAR_RELEASE, MITIBAR_VERSION, PYPI_VERSION, RUBY_VERSION, versionLine, versions } from "../../../../data/ports";
 
 <p>
   Every SDK shares the <code>{versionLine}</code> line: a new minor releases all thirteen on the same
-  day, while a fix can ship as a patch of one port. The ports released so far are at
-  <code>{RELEASE_VERSION}</code>: <code>{versions.rust}</code> for Rust,
+  day, while a fix can ship as a patch of one port. The latest releases are{" "}
+  <code>{versions.rust}</code> for Rust,
   <code>{versions.go}</code> for Go, <code>{versions.typescript}</code> for TypeScript,
   <code>{PYPI_VERSION}</code> for Python, <code>{versions.php}</code> for PHP,
   <code>{versions.swift}</code> for Swift, <code>{versions.kotlin}</code> for Kotlin,
   <code>{versions.cpp}</code> for C++, <code>{versions.c}</code> for C,
   <code>{versions.dart}</code> for Dart, <code>{versions.java}</code> for Java,
-  <code>{RUBY_VERSION}</code> for Ruby and <code>{versions.zig}</code> for Zig. The API is stable from 1.0 (hub
-  ADR-0009), and each release's changelog says what changed. MitiBar has its own version line and is
+  <code>{RUBY_VERSION}</code> for Ruby and <code>{versions.zig}</code> for Zig. The API is stable from 1.0,
+  and each release's changelog says what changed. The date picker has its own version line and is at{" "}
+  <code>{DATEPICKER_VERSION}</code>. MitiBar has its own version line too and is
   at <a href={MITIBAR_RELEASE}><code>{MITIBAR_VERSION}</code></a>. C# NepDate has its own versions and
   is at <code>{CSHARP_VERSION}</code>.
 </p>
@@ -27,10 +28,11 @@ import { CSHARP_VERSION, MITIBAR_RELEASE, MITIBAR_VERSION, PYPI_VERSION, RELEASE
   on one day; a patch is a fix in one port only. The core and the patro of one port always share a
   version and are released together.
 - A data change, such as a new year's holidays, is a **patch** release of each port: no API change.
-- Pre-releases need asking for by name in most package managers: an exact version in Cargo,
-  SwiftPM and npm, and `--pre` with pip. npm also keeps each pre-release kind under its own tag
-  (`beta`, `rc`), so `@beta` stays on the last beta after a release candidate ships.
-- Python spells the version the PEP 440 way, <code>{PYPI_VERSION}</code>.
+- A later pre-release, such as a release candidate for the next minor, has to be asked for by name:
+  an exact version in Cargo, SwiftPM and npm, and `--pre` with pip. A plain install always gets the
+  latest stable release.
+- PyPI and RubyGems spell a pre-release their own way (PEP 440, and dots for RubyGems); the tags
+  and changelogs keep the SemVer spelling with a hyphen.
 
 ## Releases are checked
 
