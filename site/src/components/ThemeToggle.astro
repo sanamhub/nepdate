@@ -1,0 +1,13 @@
+---
+// The light and dark switch in the landing header and the docs header (it replaces Starlight's
+// theme select): the nepali-theme-toggle element, drawn on the server so it shows before any
+// script. The choice is stored under Starlight's key, so every page opens in the theme last picked.
+// Its look comes from tokens.css.
+import { renderToggle } from "nepali-theme-toggle";
+---
+
+<Fragment set:html={renderToggle({ size: "sm", storageKey: "starlight-theme" })} />
+
+<script>
+  import "nepali-theme-toggle/define";
+</script>

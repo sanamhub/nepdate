@@ -1,0 +1,12 @@
+---
+// The light and dark switch in the patro header, the same one as on nepdate.com
+// (site/src/components/ThemeToggle.astro), stored under the same key. Its look comes from
+// tokens.css.
+import { renderToggle } from "nepali-theme-toggle";
+---
+
+<Fragment set:html={renderToggle({ size: "sm", storageKey: "starlight-theme" })} />
+
+<script>
+  import "nepali-theme-toggle/define";
+</script>

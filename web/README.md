@@ -7,7 +7,6 @@ with only its own dependencies installed.
 
 | File | What it is |
 |---|---|
-| `ThemeToggle.astro`, `theme.ts` | the light and dark switch |
 | `FontLoader.astro` | how the fonts load: a first visit paints with the system's fonts and caches the NepDate fonts once the page is idle; later visits use them from the first paint |
 | `agent-worker.js`, `agent-worker.test.js` | the small Worker that serves Markdown and JSON to agents, and its tests |
 | `agent-check.mjs` | the agent-readiness pull request check |
