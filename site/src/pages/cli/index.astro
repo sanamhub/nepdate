@@ -1,0 +1,404 @@
+---
+// The command-line tool's page. The hero is the tool's own output, recorded from the binary
+// (scripts/cli-transcripts.ts) with its colours, in a terminal drawn in the site's paper and ink;
+// the tabs over it are the commands. Before the first release the install scripts have nothing
+// to download, so the page says so and opens on the build from source.
+import Landing from "../../layouts/Landing.astro";
+import "../../styles/cli.css";
+import sectionsCss from "../../styles/landing-sections.css?url";
+import appIcon from "../../assets/cli-icon.png";
+import { PATRO, ports } from "../../data/ports";
+import {
+  AGENT_SKILL,
+  BENCHMARKS,
+  CLI_RELEASES,
+  CLI_REPO,
+  CLI_VERSION,
+  JSON_SCHEMA_DOC,
+  archives,
+  commands,
+  exitCodes,
+  flags,
+  install,
+  jsonExample,
+  mcpClients,
+  mcpTools,
+  numbers,
+  transcriptDay,
+  transcripts,
+} from "../../data/cli";
+
+const released = CLI_VERSION !== null;
+const methods = [
+  { id: "unix", name: "Linux and macOS", kind: "sh", command: install.unix, ready: released },
+  { id: "windows", name: "Windows", kind: "PS", command: install.windows, ready: released },
+  { id: "source", name: "From source", kind: "cargo", command: install.source, ready: true },
+];
+// Open on the first method that works today.
+const first = methods.findIndex((m) => m.ready);
+
+const description =
+  "nepdate puts the Bikram Sambat calendar in your terminal: BS and AD conversion, month calendars, tithi and holidays, with JSON and an MCP server for AI agents.";
+
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  name: "nepdate",
+  alternateName: "NepDate CLI",
+  url: "https://nepdate.com/cli/",
+  applicationCategory: "DeveloperApplication",
+  operatingSystem: "Linux, macOS, Windows",
+  ...(released ? { softwareVersion: CLI_VERSION, downloadUrl: CLI_RELEASES } : {}),
+  license: "https://opensource.org/licenses/MIT",
+  offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+  description,
+};
+---
+
+<Landing
+  title="nepdate: the Nepali calendar on the command line"
+  description={description}
+  jsonLd={jsonLd}
+  image={{ path: "/og-cli.png", alt: "The nepdate command printing today's Bikram Sambat date, tithi and events in a terminal" }}
+>
+  <section class="cli-hero" aria-labelledby="cli-title">
+    <div class="wrap cli-hero-grid">
+      <div class="cli-copy">
+        <p class="cli-brand">
+          <img src={appIcon.src} width="40" height="40" alt="" />
+          <span>NepDate CLI</span>
+        </p>
+        <h1 id="cli-title">Nepali dates in your terminal.</h1>
+        <p class="lede">
+          <code translate="no">nepdate</code> converts BS and AD, prints the month with its holidays, and tells you the
+          tithi. Scripts and AI agents get the same answers in JSON. One small program, offline.
+        </p>
+        <div class="actions">
+          <a class="button primary" href="#install">Install</a>
+          <a class="button" href={CLI_REPO}>Source on GitHub</a>
+        </div>
+        <p class="cli-meta">
+          Free and open source. Linux, macOS and Windows.{" "}
+          {released ? `Version ${CLI_VERSION}.` : "First release coming soon."}
+        </p>
+      </div>
+
+      <figure class="cli-term" data-tabs>
+        <div class="cli-term-tabs" role="tablist" aria-label="Command">
+          {
+            transcripts.map((t, i) => (
+              <button
+                type="button"
+                role="tab"
+                id={`term-tab-${t.id}`}
+                aria-controls={`term-${t.id}`}
+                aria-selected={i === 0 ? "true" : "false"}
+                tabindex={i === 0 ? 0 : -1}
+              >
+                {t.id === "today" ? "nepdate" : t.id === "json" ? "--json" : t.id}
+              </button>
+            ))
+          }
+        </div>
+        {
+          transcripts.map((t, i) => (
+            <div role="tabpanel" id={`term-${t.id}`} aria-labelledby={`term-tab-${t.id}`} hidden={i !== 0} tabindex="0">
+              <pre translate="no"><span class="t-prompt" aria-hidden="true">$ </span><span class="t-cmd">{t.command}</span>{"\n"}<Fragment set:html={t.html} /></pre>
+            </div>
+          ))
+        }
+        <figcaption>The tool's own output, with today set to {transcriptDay} BS.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <link rel="stylesheet" href={sectionsCss} />
+
+  <section class="section band" id="install" aria-labelledby="install-title">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="install-title">Install</h2>
+        <p>
+          One command downloads the build for your system, checks it against the release's SHA256SUMS, and puts{" "}
+          <code translate="no">nepdate</code> on your PATH. No administrator rights needed.
+        </p>
+      </div>
+      <div class="panel cli-get" data-tabs>
+        <div class="tabs" role="tablist" aria-label="Install on">
+          {
+            methods.map((m, i) => (
+              <button
+                type="button"
+                role="tab"
+                id={`tab-${m.id}`}
+                aria-controls={`panel-${m.id}`}
+                aria-selected={i === first ? "true" : "false"}
+                tabindex={i === first ? 0 : -1}
+                data-os={m.id === "unix" ? "linux macos" : m.id === "windows" ? "windows" : undefined}
+              >
+                {m.name}
+                {!m.ready && <span class="soon">Soon</span>}
+              </button>
+            ))
+          }
+        </div>
+        {
+          methods.map((m, i) => (
+            <div role="tabpanel" id={`panel-${m.id}`} aria-labelledby={`tab-${m.id}`} hidden={i !== first}>
+              <div class="install-cmd">
+                <span class="install-kind">{m.kind}</span>
+                <code translate="no">{m.command}</code>
+                {m.ready ? (
+                  <button type="button" class="copy" data-copy={m.command} aria-label={`Copy the ${m.name} command`}>
+                    Copy
+                  </button>
+                ) : null}
+              </div>
+              {m.id === "source" ? (
+                <p class="cli-note">
+                  Needs Rust 1.85 or later. The <code translate="no">nepdate</code> crate on crates.io is the library,
+                  not this tool.
+                </p>
+              ) : !m.ready ? (
+                <p class="cli-note">
+                  This works from the first release, 1.0.0, which is coming soon. Until then, build it from source.
+                </p>
+              ) : m.id === "windows" ? (
+                <p class="cli-note">
+                  In PowerShell. Installs to <code translate="no">%LOCALAPPDATA%\Programs\nepdate</code> and adds it
+                  to your user PATH.
+                </p>
+              ) : (
+                <p class="cli-note">
+                  Installs to <code translate="no">~/.local/bin</code> and, if that is not on your PATH, adds one line
+                  to your shell's start-up file.
+                </p>
+              )}
+            </div>
+          ))
+        }
+      </div>
+
+      <div class="cli-install-more">
+        <div>
+          <h3>Upgrade and remove</h3>
+          <p>
+            Run the install command again to upgrade; <code translate="no">nepdate --version</code> shows what you have.
+            To remove it, delete the binary and the PATH entry the installer added.
+          </p>
+        </div>
+        <div>
+          <h3>Choose where it goes</h3>
+          <p>
+            Set <code translate="no">NEPDATE_INSTALL_DIR</code> for another folder,{" "}
+            <code translate="no">NEPDATE_VERSION=v1.0.0</code> to pin a version, or{" "}
+            <code translate="no">NEPDATE_NO_MODIFY_PATH=1</code> to leave PATH alone.
+          </p>
+        </div>
+        <div id="verify">
+          <h3>Verify a download</h3>
+          <p>
+            Every release file has a checksum in SHA256SUMS and a build provenance attestation.{" "}
+            <code translate="no">gh attestation verify &lt;file&gt; -R sanamhub/nepdate-cli</code> shows that the
+            release workflow built it.
+          </p>
+        </div>
+      </div>
+
+      <div class="cli-archives">
+        <h3>Or take an archive</h3>
+        <ul>
+          {
+            archives.map((a) => (
+              <li>
+                <span>{a.system}</span>
+                <span class="cli-files">
+                  {a.files.map((f) =>
+                    released ? (
+                      <a href={`${CLI_RELEASES}/download/v${CLI_VERSION}/${f}`} translate="no">
+                        {f}
+                      </a>
+                    ) : (
+                      <code translate="no">{f}</code>
+                    ),
+                  )}
+                </span>
+              </li>
+            ))
+          }
+        </ul>
+        <p class="cli-note">
+          {released ? <a href={CLI_RELEASES}>Every release on GitHub</a> : "The archives appear with the first release."}
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="commands-title">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="commands-title">Commands</h2>
+        <p>
+          Dates are BS unless a command says AD, written <code translate="no">2081-04-15</code>,{" "}
+          <code translate="no">2081/04/15</code> or <span lang="ne">२०८१/०४/१५</span>.{" "}
+          <code translate="no">nepdate &lt;command&gt; --help</code> shows every flag with examples.
+        </p>
+      </div>
+      <div class="cli-commands">
+        <table class="cli-table">
+          <caption class="visually-hidden">Commands, with an example of each</caption>
+          <thead>
+            <tr><th scope="col">Run</th><th scope="col">To get</th></tr>
+          </thead>
+          <tbody>
+            {
+              commands.map((c) => (
+                <tr>
+                  <td><code translate="no">{c.usage}</code></td>
+                  <td>{c.does}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+        <div class="cli-flags">
+          <h3>On every command</h3>
+          <dl>
+            {
+              flags.map((f) => (
+                <div>
+                  <dt><code translate="no">{f.flag}</code></dt>
+                  <dd>{f.does}</dd>
+                </div>
+              ))
+            }
+          </dl>
+          <p class="cli-note">Exit codes: {exitCodes}.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section band" id="agents" aria-labelledby="agents-title">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="agents-title">For scripts and AI agents</h2>
+        <p>
+          Every command answers in JSON with a fixed schema, every name in English and Nepali. An AI agent can run the
+          commands, or connect to <code translate="no">nepdate mcp</code> and call the same answers as tools.
+        </p>
+      </div>
+      <div class="cli-agents">
+        <div class="cli-json">
+          <pre class="cli-pre" translate="no"><span class="t-prompt" aria-hidden="true">$ </span><span class="t-cmd">{jsonExample?.command}</span>{"\n"}{jsonExample?.output}</pre>
+          <p>
+            Dates are ISO strings and <code translate="no">"schema": 1</code> only grows. Errors are JSON on stderr with
+            a stable <code translate="no">code</code>. With <code translate="no">--ndjson</code>, a bad line in bulk
+            input becomes an error object in its place and the rest still convert.
+          </p>
+          <p class="cli-links">
+            <a href={JSON_SCHEMA_DOC}>The JSON schema</a>
+            <a href={AGENT_SKILL}>Skill file for agents with a shell</a>
+          </p>
+        </div>
+
+        <div class="panel cli-mcp" data-tabs>
+          <h3 id="mcp-title">Add the MCP server</h3>
+          <div class="tabs" role="tablist" aria-labelledby="mcp-title">
+            {
+              mcpClients.map((c, i) => (
+                <button
+                  type="button"
+                  role="tab"
+                  id={`mcp-tab-${c.id}`}
+                  aria-controls={`mcp-${c.id}`}
+                  aria-selected={i === 0 ? "true" : "false"}
+                  tabindex={i === 0 ? 0 : -1}
+                >
+                  {c.name}
+                </button>
+              ))
+            }
+          </div>
+          {
+            mcpClients.map((c, i) => (
+              <div role="tabpanel" id={`mcp-${c.id}`} aria-labelledby={`mcp-tab-${c.id}`} hidden={i !== 0}>
+                <p>{c.where}</p>
+                <div class:list={["cli-snippet", c.kind]}>
+                  <pre translate="no">{c.code}</pre>
+                  <button type="button" class="copy" data-copy={c.code} aria-label={`Copy the ${c.name} setting`}>
+                    Copy
+                  </button>
+                </div>
+              </div>
+            ))
+          }
+          <div class="cli-tools">
+            <p>Thirteen read-only tools, each returning the same JSON as the command line:</p>
+            <ul>
+              {mcpTools.map((t) => <li><code translate="no">{t}</code></li>)}
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="small-title">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="small-title">Small and quick</h2>
+        <p>
+          One static binary written in Rust, with the whole calendar inside. It starts in about the time an empty program
+          does, so a script can call it once per date.
+        </p>
+      </div>
+      <dl class="cli-numbers">
+        <div>
+          <dt>{numbers.startMs} ms</dt>
+          <dd>Start to answer, over an empty Rust program.</dd>
+        </div>
+        <div>
+          <dt>{numbers.millionText} s</dt>
+          <dd>A million BS dates converted to AD, read from stdin.</dd>
+        </div>
+        <div>
+          <dt>{numbers.binaryMb} MB</dt>
+          <dd>The whole Windows binary.</dd>
+        </div>
+        <div>
+          <dt>0</dt>
+          <dd>Network connections. It never goes online.</dd>
+        </div>
+      </dl>
+      <p class="cli-note">
+        Measured on a Windows 11 laptop with a release build; the method is in the <a href={BENCHMARKS}>README</a>. MIT
+        licensed. Built on the <a href="/docs/rust/">nepdate and nepdate-patro crates</a>, so it gives the same answer as
+        every NepDate library.
+      </p>
+    </div>
+  </section>
+
+  <section class="section band cli-more" aria-labelledby="more-title">
+    <div class="wrap cli-more-grid">
+      <div>
+        <h2 id="more-title">Rather click than type?</h2>
+        <p>
+          <a href="/mitibar/">MitiBar</a> keeps today's date on your desktop with the month a click away, and{" "}
+          <a href={PATRO}>Patro</a> has a page for every month and day.
+        </p>
+      </div>
+      <div>
+        <h2>Need the calendar in your own code?</h2>
+        <p>
+          The <a href="/#languages">NepDate libraries</a> convert dates the same way in {ports.length} languages, from the
+          same data as this tool.
+        </p>
+      </div>
+    </div>
+  </section>
+</Landing>
+
+<script>
+  import "../../scripts/cli";
+</script>

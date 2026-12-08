@@ -153,12 +153,18 @@ dd code {
   background: var(--nd-sunken);
   text-decoration: none;
 }
-.site-header nav a:is([href="/#languages"], [href="/#performance"], [href="/mitibar/"]) {
+.site-header nav a:is([href="/#languages"], [href="/#performance"], [href="/mitibar/"], [href="/cli/"]) {
   display: none;
 }
-/* MitiBar has its own hero button and section, so a phone's header keeps room for the name. */
+/* MitiBar and the CLI have their own hero links and section, so a phone's header keeps room for
+   the name. */
 @media (min-width: 30rem) {
   .site-header nav a[href="/mitibar/"] {
+    display: inline-block;
+  }
+}
+@media (min-width: 40rem) {
+  .site-header nav a[href="/cli/"] {
     display: inline-block;
   }
 }

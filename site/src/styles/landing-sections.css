@@ -1273,13 +1273,16 @@
 .actions .os-marks {
   margin-left: 0.5rem;
 }
-.phone {
+/* The other ways in, under MitiBar: dashed while they are still to come. */
+.phone,
+.cli-app {
   margin-top: 2.5rem;
   padding: 1.1rem 1.25rem;
   border: 1px dashed var(--nd-line);
   border-radius: var(--nd-radius-l);
 }
-.phone h3 {
+.phone h3,
+.cli-app h3 {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -1288,8 +1291,16 @@
   font-size: 1.05rem;
   font-weight: 650;
 }
-.phone p {
+.phone p,
+.cli-app p {
   margin: 0.5rem 0 0;
+}
+.cli-app + .phone {
+  margin-top: 1rem;
+}
+.cli-app h3 code {
+  font-family: var(--nd-font-mono);
+  font-size: 0.95em;
 }
 .soon {
   padding: 0.1rem 0.55rem;
