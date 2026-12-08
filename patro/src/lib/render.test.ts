@@ -1,7 +1,7 @@
 // The views the pages and the browser both render (render.ts): what a month, a zoom view and a
-// day's card contain, in both languages. Run with `node --test`.
+// day's card contain, in both languages. Run with `bun test`.
 import assert from "node:assert/strict";
-import { test } from "node:test";
+import { test } from "bun:test";
 import { NepaliDate } from "nepdate-core";
 import { day } from "./patro.ts";
 import { dayCard, decadeStart, decadeTiles, esc, monthDetails, monthGrid, upcomingHolidays, yearTiles } from "./render.ts";

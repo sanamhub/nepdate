@@ -1,7 +1,7 @@
 // The facts the pages state that the packages don't give directly: the paksha worked out from the
-// order of tithis, the cleaned tithi names, and month lengths. Run with `node --test`.
+// order of tithis, the cleaned tithi names, and month lengths. Run with `bun test`.
 import assert from "node:assert/strict";
-import { test } from "node:test";
+import { test } from "bun:test";
 import { NepaliDate } from "nepdate-core";
 import { coveredDays, day, monthDays, yearHolidays } from "./patro.ts";
 

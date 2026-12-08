@@ -3,17 +3,15 @@
   "private": true,
   "type": "module",
   "description": "patro.nepdate.com: the Nepali calendar with tithi, public holidays and events",
-  "engines": {
-    "node": ">=22.23.4"
-  },
+  "packageManager": "bun@1.4.5",
   "scripts": {
     "dev": "astro dev",
     "build": "astro build",
-    "check": "astro check && node --test",
+    "check": "astro check && bun test",
     "preview": "astro preview",
     "deploy": "wrangler deploy",
-    "lighthouse": "node scripts/lighthouse.mjs",
-    "agent-check": "node scripts/agent-check.mjs"
+    "lighthouse": "bun scripts/lighthouse.mjs",
+    "agent-check": "bun scripts/agent-check.mjs"
   },
   "dependencies": {
     "@astrojs/sitemap": "3.7.5",
@@ -25,6 +23,7 @@
   },
   "devDependencies": {
     "@astrojs/check": "0.9.12",
+    "@types/bun": "1.4.5",
     "chrome-launcher": "1.2.3",
     "lighthouse": "13.6.0",
     "typescript": "6.0.3",

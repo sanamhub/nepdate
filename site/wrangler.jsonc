@@ -1,8 +1,8 @@
 // nepdate.com (ADR-0005, ADR-0010): the static files Astro builds into dist/, served by a
 // Cloudflare Worker whose only code (worker.js) picks Markdown or JSON for agents. Workers Builds
-// runs `npm ci && npm run build` in site/ and then `npx wrangler deploy` on main; pull requests run
-// `wrangler preview`, which needs the previews block (empty is enough) and preview_urls to be
-// reachable. www.nepdate.com redirects here through a zone redirect rule.
+// runs `bun install --frozen-lockfile && bun run build` in site/ and then `bun run deploy` on
+// main (ADR-0013); pull requests run `wrangler preview`, which needs the previews block (empty is
+// enough) and preview_urls to be reachable. www.nepdate.com redirects here through a zone redirect rule.
 {
   "name": "nepdate",
   "compatibility_date": "2026-10-01",

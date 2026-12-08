@@ -1,7 +1,7 @@
 // Lighthouse on the built site, the pull request check (.github/workflows/patro.yml). The runner
 // is shared with nepdate.com: web/lighthouse.mjs.
 //
-//   npm run build && npm run lighthouse
+//   bun run build && bun run lighthouse
 import { fileURLToPath } from "node:url";
 import * as chromeLauncher from "chrome-launcher";
 import lighthouse from "lighthouse";

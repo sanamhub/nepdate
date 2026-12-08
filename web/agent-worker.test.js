@@ -1,7 +1,7 @@
-// node --test web/agent-worker.test.js: the Worker against a fake ASSETS binding that serves a few
+// bun test web/agent-worker.test.js: the Worker against a fake ASSETS binding that serves a few
 // files the way Workers static assets does (404 page for a missing path, as wrangler.jsonc sets).
 import assert from "node:assert/strict";
-import { describe, it } from "node:test";
+import { describe, it } from "bun:test";
 import { createWorker, markdownPath, preferred, quality } from "./agent-worker.js";
 
 const FILES = {

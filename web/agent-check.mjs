@@ -3,41 +3,77 @@
 //
 // Is Agentic (is-agentic.com) scores only the live domain from a stored report, so it cannot
 // score a pull request. This runs the checks it reports that the sites can pass, against the
-// real Worker and static files under `wrangler dev`: Markdown for the home page, Markdown and
+// real Worker and static files, served on Bun (startWorker): Markdown for the home page, Markdown and
 // JSON 404s, llms.txt with when-to-use guidance, JSON-LD and trust pages. Writes
 // lighthouse/agent-readiness.md (also to the job summary), which the Lighthouse comment appends,
 // and exits 1 when a check fails.
-import { spawn } from "node:child_process";
 import { appendFileSync, mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import { pathToFileURL } from "node:url";
 
 const OUT = "lighthouse";
 const PROBE = "/__agent-readiness-probe-404";
 
-/** Starts `wrangler dev` for the project in `cwd` and resolves its origin once it answers. */
-async function startWrangler(cwd, port) {
-  // The package's exports do not include its bin, so this is the path npm installs it at.
-  const wrangler = join(cwd, "node_modules", "wrangler", "bin", "wrangler.js");
-  const child = spawn(process.execPath, [wrangler, "dev", "--local", "--ip", "127.0.0.1", "--port", String(port)], {
-    cwd,
-    stdio: ["ignore", "pipe", "pipe"],
-    env: { ...process.env, WRANGLER_SEND_METRICS: "false" },
-  });
-  let log = "";
-  child.stdout.on("data", (chunk) => (log += chunk));
-  child.stderr.on("data", (chunk) => (log += chunk));
-  const origin = `http://127.0.0.1:${port}`;
-  for (let i = 0; i < 120; i++) {
-    if (child.exitCode !== null) throw new Error(`wrangler dev exited:\n${log}`);
-    try {
-      await fetch(origin, { signal: AbortSignal.timeout(1000) });
-      return { origin, stop: () => child.kill() };
-    } catch {
-      await new Promise((resolve) => setTimeout(resolve, 500));
-    }
-  }
-  child.kill();
-  throw new Error(`wrangler dev did not answer on ${origin}:\n${log}`);
+const TYPES = {
+  ".html": "text/html; charset=utf-8",
+  ".md": "text/markdown; charset=utf-8",
+  ".txt": "text/plain; charset=utf-8",
+  ".json": "application/json",
+  ".xml": "application/xml",
+  ".css": "text/css",
+  ".js": "text/javascript",
+  ".svg": "image/svg+xml",
+  ".png": "image/png",
+  ".ico": "image/x-icon",
+  ".woff2": "font/woff2",
+  ".ics": "text/calendar; charset=utf-8",
+  ".webmanifest": "application/manifest+json",
+};
+
+/**
+ * The Workers static assets binding over dist/, with the two settings both wrangler.jsonc files
+ * use: html_handling "auto-trailing-slash" (a directory answers at its slash URL, the other form
+ * redirects) and not_found_handling "404-page".
+ */
+function assets(dist) {
+  const file = async (path) => {
+    const f = Bun.file(join(dist, path));
+    return (await f.exists()) ? f : null;
+  };
+  const send = (f, status, method) =>
+    new Response(method === "HEAD" ? null : f, {
+      status,
+      headers: { "Content-Type": TYPES[f.name.slice(f.name.lastIndexOf("."))] ?? "application/octet-stream" },
+    });
+  return {
+    async fetch(request) {
+      const url = new URL(request.url);
+      const path = decodeURIComponent(url.pathname);
+      if (path.endsWith("/index.html")) return Response.redirect(new URL(path.slice(0, -10), url), 307);
+      if (path.endsWith("/")) {
+        const page = await file(`${path}index.html`);
+        if (page) return send(page, 200, request.method);
+      } else {
+        const exact = await file(path);
+        if (exact) return send(exact, 200, request.method);
+        if (await file(`${path}/index.html`)) return Response.redirect(new URL(`${path}/`, url), 307);
+      }
+      const missing = await file("/404.html");
+      return missing ? send(missing, 404, request.method) : new Response("Not found", { status: 404 });
+    },
+  };
+}
+
+/**
+ * Serves the built site in `cwd` through its own worker.js, the code Cloudflare runs, on Bun.
+ * Every request goes through the Worker; it passes anything that is not a page straight to the
+ * assets, which is what run_worker_first's exclusions do in production.
+ */
+async function startWorker(cwd, port) {
+  const { default: worker } = await import(pathToFileURL(join(cwd, "worker.js")).href);
+  const env = { ASSETS: assets(join(cwd, "dist")) };
+  const server = Bun.serve({ hostname: "127.0.0.1", port, fetch: (request) => worker.fetch(request, env) });
+  return { origin: `http://127.0.0.1:${server.port}`, stop: () => server.stop(true) };
 }
 
 const get = (origin, path, accept) => fetch(new URL(path, origin), { headers: accept ? { Accept: accept } : {}, redirect: "follow" });
@@ -134,11 +170,11 @@ function checks(origin, { trustPages, softwareUrls }) {
 }
 
 /**
- * Runs the checks against `wrangler dev` in `cwd` (after `npm run build`) and exits with the result.
+ * Runs the checks against the built site in `cwd` (after `bun run build`) and exits with the result.
  * @param {{ site: string, cwd: string, port?: number, trustPages?: string[], softwareUrls?: boolean }} options
  */
 export async function run({ site, cwd, port = 8799, trustPages = [], softwareUrls = true }) {
-  const { origin, stop } = await startWrangler(cwd, port);
+  const { origin, stop } = await startWorker(cwd, port);
   const rows = [];
   try {
     for (const [name, check] of checks(origin, { trustPages, softwareUrls })) {
@@ -157,7 +193,7 @@ export async function run({ site, cwd, port = 8799, trustPages = [], softwareUrl
   const summary = [
     `### Agent readiness on ${site}: ${failed.length ? `${failed.length} of ${rows.length} checks failed` : `all ${rows.length} checks pass`}`,
     "",
-    "The checks Is Agentic reports that a static site can pass, run against the built site and its Worker (`wrangler dev`).",
+    "The checks Is Agentic reports that a static site can pass, run against the built site and its Worker.",
     "",
     "| | Check | Result |",
     "|---|---|---|",
