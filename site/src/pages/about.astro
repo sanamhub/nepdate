@@ -6,7 +6,7 @@ import { HUB, MITIBAR_REPO, PATRO, ports } from "../data/ports";
 
 const languages = new Intl.ListFormat("en", { type: "conjunction" }).format(ports.map((port) => port.name));
 const description =
-  "About NepDate: open source Bikram Sambat (Nepali calendar) libraries for every major language, a free online patro and the MitiBar desktop calendar, built from one dataset and one specification.";
+  "About NepDate: open source Nepali calendar libraries for every major language, a free online patro and the MitiBar desktop calendar, from one dataset.";
 const site = Astro.site?.href ?? "https://nepdate.com/";
 const jsonLd = {
   "@context": "https://schema.org",

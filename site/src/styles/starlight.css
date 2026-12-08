@@ -139,8 +139,7 @@ header.header {
   align-items: center;
   gap: 0.25rem;
 }
-.docs-nav a,
-.theme-toggle {
+.docs-nav a {
   color: var(--nd-ink-muted);
   font-size: 0.925rem;
   font-weight: 500;
@@ -149,22 +148,9 @@ header.header {
   border-radius: var(--nd-radius-m);
   transition: color 0.15s ease, background-color 0.15s ease;
 }
-.docs-nav a:hover,
-.theme-toggle:hover {
+.docs-nav a:hover {
   color: var(--nd-ink);
   background: var(--nd-sunken);
-}
-.theme-toggle {
-  display: inline-grid;
-  place-items: center;
-  border: 0;
-  background: none;
-  cursor: pointer;
-  font: inherit;
-}
-:root[data-theme="light"] .theme-toggle .sun,
-:root[data-theme="dark"] .theme-toggle .moon {
-  display: none;
 }
 /* The links only fit beside the search box on wide screens; narrower, the menu has the sidebar. */
 @media (max-width: 72rem) {

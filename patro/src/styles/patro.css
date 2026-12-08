@@ -119,8 +119,7 @@ p a {
   align-items: center;
   gap: 0.25rem;
 }
-.site-header nav a,
-.theme-toggle {
+.site-header nav a {
   color: var(--nd-ink-muted);
   font-size: 0.925rem;
   font-weight: 500;
@@ -128,23 +127,10 @@ p a {
   border-radius: var(--nd-radius-m);
   transition: color 0.15s ease, background-color 0.15s ease;
 }
-.site-header nav a:hover,
-.theme-toggle:hover {
+.site-header nav a:hover {
   color: var(--nd-ink);
   background: var(--nd-sunken);
   text-decoration: none;
-}
-.theme-toggle {
-  display: inline-grid;
-  place-items: center;
-  border: 0;
-  background: none;
-  cursor: pointer;
-  font: inherit;
-}
-:root[data-theme="light"] .theme-toggle .sun,
-:root[data-theme="dark"] .theme-toggle .moon {
-  display: none;
 }
 
 /* The year page's heading, shared with its navigation. */
@@ -1027,21 +1013,19 @@ p a {
   font-size: 0.875rem;
   font-weight: 600;
 }
-/* Today's card is the page's one highlighted object: a sindoor edge and a warm tint. A click on it
-   brings the month back to today. */
+/* Today's card: a plain sheet like the day card. The grid already rings today in sindoor, so the
+   card marks it with its title only. A click on it brings the month back to today. */
 .today-card {
   position: relative;
   padding: 1rem 1.1rem 0.9rem;
-  border: 1px solid color-mix(in srgb, var(--nd-sindoor) 35%, var(--nd-hairline));
-  border-top: 4px solid var(--nd-sindoor);
+  border: 1px solid var(--nd-hairline);
   border-radius: var(--nd-radius-l);
-  background: linear-gradient(color-mix(in srgb, var(--nd-sindoor) 7%, var(--nd-raised)), var(--nd-raised) 70%);
-  box-shadow: var(--nd-shadow);
+  background: var(--nd-raised);
   cursor: pointer;
+  transition: border-color 0.15s ease;
 }
 .today-card:hover {
-  border-color: color-mix(in srgb, var(--nd-sindoor) 60%, var(--nd-hairline));
-  border-top-color: var(--nd-sindoor);
+  border-color: var(--nd-ink-muted);
 }
 .today-card .rail-title {
   color: var(--nd-sindoor);
