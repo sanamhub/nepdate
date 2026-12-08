@@ -9,15 +9,15 @@ files from it in its own CI.
 
 ## What every port runs
 
-| File | Rows | What it checks |
+| Test file | Rows | What it checks |
 |---|---|---|
 | `month-boundaries.csv` | 7,176 | the first and last day of every BS month from 1901 to 2199, in BS and AD |
 | `csharp-golden/dates.tsv` | 1,018 | conversion, weekday, day of year, month length, every format, fiscal year and quarter |
 | `csharp-golden/add-days.tsv` | 9,162 | adding days |
 | `csharp-golden/add-months.tsv` | 10,180 | adding months, clamped and spilled |
 | `csharp-golden/format-pattern.tsv` | 452 | custom patterns, including a trailing backslash |
-| `csharp-golden/day-diff.tsv` | 16 | the day difference in both directions (D-07) |
-| `csharp-golden/ymd-int.tsv` | 14 | the `YYYYMMDD` integer both ways (D-11) |
+| `csharp-golden/day-diff.tsv` | 16 | the day difference in both directions |
+| `csharp-golden/ymd-int.tsv` | 14 | the `YYYYMMDD` integer both ways |
 | `csharp-golden/bulk.tsv` | 6 | ordered bulk conversion, one bad input included |
 | `csharp-golden/serialization.tsv` | 11 | the native string hook, round trip and rejection |
 | `csharp-golden/format-matrix.tsv` | 102 | six orders, six separators and the short buffer |
@@ -29,9 +29,9 @@ files from it in its own CI.
 | `year-length.tsv` | 299 | the BS year length, 364 to 367 |
 | `parse.tsv` | | the strict and lenient parsers, errors included |
 
-The golden files are the recorded output of the published C# NepDate 2.0.7 package. Where C#'s
+The `csharp-golden` files are the recorded output of the published C# NepDate 2.0.7 package. Where C#'s
 documentation and its code disagree, the code is the reference. `year-length.tsv` is the one
-reference vector: C# has no year-length API (D-12), so it is summed from the hub's month lengths.
+reference vector: C# has no year-length API, so it is summed from the hub's month lengths.
 
 Beyond the vectors, every port runs an exhaustive round trip over all 109,212 days in the range.
 
@@ -39,9 +39,9 @@ Beyond the vectors, every port runs an exhaustive round trip over all 109,212 da
 
 A few rows differ from C# on purpose, for example the short names **Asa** and **Aso** that keep
 Ashad and Ashoj apart, or a lenient parser that refuses ambiguous input instead of guessing. Each
-difference has an id (D-01 to D-16) in
+difference is written down with its reason in
 [PARITY.md](https://github.com/sanamhub/nepdate/blob/main/spec/PARITY.md), and every port differs
-in the same way: a port skips a golden row only through a filter that names the deviation.
+in the same way: a port skips a recorded C# answer only where that list says so.
 
 There are no port-only differences. If one seems necessary, it is proposed in the hub, decided once,
 and applied to every port.
@@ -56,5 +56,5 @@ cd nepdate
 python spec/reference/verify_vectors.py
 ```
 
-It checks the algorithm against the month boundaries and the golden rows, plus the formatting and
+It checks the algorithm against the month boundaries and the recorded C# answers, plus the formatting and
 parsing specs.

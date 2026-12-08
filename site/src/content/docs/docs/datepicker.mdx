@@ -5,7 +5,7 @@ description: A Bikram Sambat date picker for any web page, as web components tha
 
 import { Code, Tabs, TabItem } from "@astrojs/starlight/components";
 import DatepickerDemo from "../../../components/DatepickerDemo.astro";
-import { DATEPICKER_VERSION, versions } from "../../../data/ports";
+import { DATEPICKER_VERSION } from "../../../data/ports";
 
 [`nepdate-datepicker`](https://www.npmjs.com/package/nepdate-datepicker) is a BS date picker for the
 web, built on [`nepdate-core`](/docs/typescript/). It is two custom elements, so it works without a
@@ -21,11 +21,6 @@ Unstyled apart from layout. Style any piece with `::part()`, or load the ready-m
 
 Type a date in English or Nepali digits, or with the month name (`15 Shrawan 2081`), or open the
 calendar. The form submits the BS date as `YYYY-MM-DD`.
-
-:::caution[Pre-release]
-Published as a pre-release on the `beta` dist-tag, with its own version line. It moves to 1.0.0
-together with `nepdate-core` 1.0.0.
-:::
 
 ## Add it to a page
 
@@ -52,16 +47,16 @@ With a bundler (Vite, webpack, esbuild):
 
 <Tabs syncKey="pkg">
   <TabItem label="npm">
-    <Code lang="sh" code={`npm install nepdate-core@${versions.typescript} nepdate-datepicker@${DATEPICKER_VERSION}`} />
+    <Code lang="sh" code={`npm install nepdate-core nepdate-datepicker`} />
   </TabItem>
   <TabItem label="pnpm">
-    <Code lang="sh" code={`pnpm add nepdate-core@${versions.typescript} nepdate-datepicker@${DATEPICKER_VERSION}`} />
+    <Code lang="sh" code={`pnpm add nepdate-core nepdate-datepicker`} />
   </TabItem>
   <TabItem label="yarn">
-    <Code lang="sh" code={`yarn add nepdate-core@${versions.typescript} nepdate-datepicker@${DATEPICKER_VERSION}`} />
+    <Code lang="sh" code={`yarn add nepdate-core nepdate-datepicker`} />
   </TabItem>
   <TabItem label="bun">
-    <Code lang="sh" code={`bun add nepdate-core@${versions.typescript} nepdate-datepicker@${DATEPICKER_VERSION}`} />
+    <Code lang="sh" code={`bun add nepdate-core nepdate-datepicker`} />
   </TabItem>
 </Tabs>
 
