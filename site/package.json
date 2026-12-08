@@ -19,10 +19,10 @@
     "@fontsource-variable/jetbrains-mono": "5.3.0",
     "@fontsource-variable/noto-sans": "5.3.0",
     "@fontsource-variable/noto-sans-devanagari": "5.3.0",
-    "astro": "7.4.12",
-    "nepdate-core": "1.0.0-rc.1",
+    "astro": "7.4.13",
+    "nepdate-core": "1.0.0",
     "nepdate-datepicker": "0.1.0-beta.4",
-    "nepdate-patro": "1.0.0-rc.1",
+    "nepdate-patro": "1.0.0",
     "sharp": "0.35.5",
     "starlight-links-validator": "0.27.0",
     "starlight-llms-txt": "0.12.0"
@@ -31,7 +31,7 @@
     "@astrojs/check": "0.9.12",
     "chrome-launcher": "1.2.3",
     "lighthouse": "13.6.0",
-    "simple-icons": "16.38.0",
+    "simple-icons": "16.38.1",
     "typescript": "6.0.3",
     "wrangler": "4.171.1"
   },
