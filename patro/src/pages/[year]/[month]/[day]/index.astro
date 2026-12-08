@@ -44,7 +44,9 @@ const neLong = `${monthNe(month)} ${ne(day)}, ${ne(year)}`;
 const enLong = `${monthEn(month)} ${day}, ${year}`;
 const daysTo = (other: Day) => Math.round((Date.UTC(other.ad.year, other.ad.month - 1, other.ad.day) - Date.UTC(d.ad.year, d.ad.month - 1, d.ad.day)) / 86_400_000);
 const eventsEn = d.events.map((e) => e.en).join(", ");
-const title = `${neLong} | ${enLong} (${adLong(d)})${eventsEn ? `: ${eventsEn}` : ""}`;
+// The title names the day's first event only; the description and the page list the rest.
+const titleEvent = d.events[0] ? `: ${d.events[0].en}${d.events.length > 1 ? ` and ${d.events.length - 1} more` : ""}` : "";
+const title = `${neLong} | ${enLong} (${adLong(d)})${titleEvent}`;
 const description = [
   `${enLong} BS is ${adWeekdayName(d)}, ${adLong(d)}.`,
   d.tithi && `Tithi ${d.tithi.en}, ${PAKSHA_NAMES[d.tithi.paksha].en}.`,

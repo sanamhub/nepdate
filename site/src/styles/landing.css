@@ -140,8 +140,7 @@ dd code {
   align-items: center;
   gap: 0.25rem;
 }
-.site-header nav a,
-.theme-toggle {
+.site-header nav a {
   color: var(--nd-ink-muted);
   font-size: 0.925rem;
   font-weight: 500;
@@ -149,8 +148,7 @@ dd code {
   border-radius: var(--nd-radius-m);
   transition: color 0.15s ease, background-color 0.15s ease;
 }
-.site-header nav a:hover,
-.theme-toggle:hover {
+.site-header nav a:hover {
   color: var(--nd-ink);
   background: var(--nd-sunken);
   text-decoration: none;
@@ -174,20 +172,9 @@ dd code {
     display: inline-block;
   }
 }
-.icon-link,
-.theme-toggle {
+.icon-link {
   display: inline-grid;
   place-items: center;
-}
-.theme-toggle {
-  border: 0;
-  background: none;
-  cursor: pointer;
-  font: inherit;
-}
-:root[data-theme="light"] .theme-toggle .sun,
-:root[data-theme="dark"] .theme-toggle .moon {
-  display: none;
 }
 
 /* Buttons */

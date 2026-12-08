@@ -35,7 +35,7 @@
     "lighthouse": "13.6.0",
     "simple-icons": "16.38.0",
     "typescript": "6.0.3",
-    "wrangler": "4.163.0"
+    "wrangler": "4.171.1"
   },
   "overrides": {
     "undici@7": "7.30.1",

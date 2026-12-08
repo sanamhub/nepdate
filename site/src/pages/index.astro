@@ -112,8 +112,8 @@ const race = languages.map((port) => {
 });
 
 const title = "NepDate: fast Nepali dates for every language you ship";
-const languageList = new Intl.ListFormat("en", { type: "conjunction" }).format(ports.map((port) => port.name));
-const description = `Bikram Sambat (BS) date libraries for ${languageList}, built from one dataset and one spec so every language gives the same answer. Plus MitiBar, a Nepali calendar for your desktop, and a free online patro.`;
+// Kept under about 160 characters so search results show it whole.
+const description = `Bikram Sambat (BS) date libraries for ${ports.length} languages, from one dataset and one spec, so each gives the same answer. Plus MitiBar and a free patro.`;
 
 // The strip before the closing line: every language, the runtimes and frameworks the guides cover,
 // then where the apps run. Two copies scroll as one loop.
