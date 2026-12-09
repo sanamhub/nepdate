@@ -10,6 +10,7 @@
         "@fontsource-variable/noto-sans": "5.3.0",
         "@fontsource-variable/noto-sans-devanagari": "5.3.0",
         "astro": "7.4.12",
+        "nepali-theme-toggle": "1.1.0",
         "nepdate-core": "1.0.0-rc.1",
         "nepdate-datepicker": "0.1.0-beta.4",
         "nepdate-patro": "1.0.0-rc.1",
@@ -997,6 +998,8 @@
     "napi-windows-process-start-time": ["napi-windows-process-start-time@0.1.0", "", { "os": "win32", "cpu": [ "x64", "arm64", ] }, "sha512-zHxhzKsIFu3elch3eFw69WEUGc79DFhbc3nD/WEOzWL/pFFLZRW13EHnuO0c+0YjncE5uCaS9ICHxOBXkb6vPw=="],
 
     "neotraverse": ["neotraverse@1.0.2", "", {}, "sha512-DLMUFnyCrRAncRJhDC2yNbSTcpEukp+nczID/na3XdIHQFokPveK69xel642cQHgUGszctsOSeCePqPpY25W6Q=="],
+
+    "nepali-theme-toggle": ["nepali-theme-toggle@1.1.0", "", { "peerDependencies": { "react": ">=18" }, "optionalPeers": ["react"] }, "sha512-62sPzXrqd/njKiIbN++WsWElhti09+r72Xs47YY6TnZedyBq05abxpCVS5ivzPOXphZtBnmL1+9nMWdGdUV95g=="],
 
     "nepdate-core": ["nepdate-core@1.0.0-rc.1", "", {}, "sha512-Pu0f0kVlmFNJZdZOSrYJjJZabeVAzaGLt+9Sns3tmkSYNtN2FykcC4VDu3TRf87Zd1GyDPDmjSAKeWw8LYkO8A=="],
 

@@ -1,0 +1,8 @@
+---
+// The theme set before the first paint, on the landing pages and in place of Starlight's own
+// ThemeProvider: nepali-theme-toggle's head script under Starlight's key. It also places the
+// switch's knob, so a dark page never shows it on the light side first.
+import { themeScript } from "nepali-theme-toggle";
+---
+
+<script is:inline set:html={themeScript({ storageKey: "starlight-theme" })} />

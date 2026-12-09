@@ -3,7 +3,8 @@
 // drawings are nepdate.com's (../site), so the two sites look like one family (ADR-0006).
 import "../../../site/src/styles/tokens.css";
 import "../styles/patro.css";
-import ThemeToggle from "../../../web/ThemeToggle.astro";
+import { themeScript } from "nepali-theme-toggle";
+import ThemeToggle from "../components/ThemeToggle.astro";
 import { T } from "../lib/i18n";
 import { Font } from "astro:assets";
 import FontLoader from "../../../web/FontLoader.astro";
@@ -52,17 +53,7 @@ const year = new Date().getFullYear();
     <Font cssVariable="--nd-font-noto-deva" />
     <Font cssVariable="--nd-font-noto" />
     <FontLoader storageKey="patro-fonts" />
-    <script is:inline>
-      // The same theme rule as nepdate.com, run before paint.
-      (() => {
-        let stored = "";
-        try {
-          stored = localStorage.getItem("starlight-theme") || "";
-        } catch {}
-        const theme = stored || (matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark");
-        document.documentElement.dataset.theme = theme === "light" ? "light" : "dark";
-      })();
-    </script>
+    <script is:inline set:html={themeScript({ storageKey: "starlight-theme" })} />
     {
       app && (
         <script is:inline>

@@ -28,7 +28,8 @@ export default defineConfig({
       components: {
         Head: "./src/components/Head.astro",
         SocialIcons: "./src/components/DocsNav.astro",
-        ThemeSelect: "../web/ThemeToggle.astro",
+        ThemeProvider: "./src/components/ThemeProvider.astro",
+        ThemeSelect: "./src/components/ThemeToggle.astro",
       },
       social: [{ icon: "github", label: "GitHub", href: "https://github.com/sanamhub/nepdate" }],
       editLink: { baseUrl: "https://github.com/sanamhub/nepdate/edit/main/site/" },

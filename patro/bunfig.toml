@@ -3,9 +3,9 @@
 [run]
 bun = true
 
-# Exact versions, and a new release waits a week before it can be installed (ADR-0005). NepDate's
-# own packages are installed as soon as they are published.
+# Exact versions, and a new release waits a week before it can be installed (ADR-0005). The owner's
+# own packages (NepDate's and nepali-theme-toggle) are installed as soon as they are published.
 [install]
 exact = true
 minimumReleaseAge = 604800
-minimumReleaseAgeExcludes = ["nepdate-core", "nepdate-patro"]
+minimumReleaseAgeExcludes = ["nepdate-core", "nepdate-patro", "nepali-theme-toggle"]

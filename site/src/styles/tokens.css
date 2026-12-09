@@ -70,3 +70,11 @@
 :root[data-theme="dark"] .lang-icon.brand {
   color: var(--brand-dark);
 }
+
+/* The theme switch (nepali-theme-toggle, components/ThemeToggle.astro) on the NepDate surfaces. */
+nepali-theme-toggle {
+  --ntt-track: var(--nd-sunken);
+  --ntt-border: var(--nd-hairline);
+  --ntt-ring: var(--nd-ink);
+  margin-inline: 0.35rem;
+}
