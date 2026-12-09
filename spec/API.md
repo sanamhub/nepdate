@@ -401,16 +401,16 @@ do not overlap. `Union` is the smallest covering range, not a set union. `Except
 one or two ranges. `SplitByMonth` and `SplitByFiscalQuarter` clip the first and last piece to the
 range ends.
 
-C# advances to the next month, quarter or day after it has added the last piece or yielded the
-last date, so a range that reaches 2199-12-30 makes both splits and every day helper throw. It
-also computes the day after a range end in `IsAdjacentTo`, and `Intersect` throws for disjoint
-ranges when the receiver starts at 1901-01-01. `D-16` is the decision: a port never throws on a
-valid range because it touches the data end. Both splits return every piece, the last ending at
+Up to 2.0.7, C# advanced to the next month, quarter or day after it had added the last piece or
+yielded the last date, so a range that reaches 2199-12-30 made both splits and every day helper
+throw. It also computed the day after a range end in `IsAdjacentTo`, and `Intersect` threw for
+disjoint ranges when the receiver starts at 1901-01-01. `D-16` is the decision: a port never throws
+on a valid range because it touches the data end. C# 2.1.0 follows the same rule. Both splits return every piece, the last ending at
 the range end; the enumerator, `WorkingDays`, `WeekendDays` and `DatesWithInterval` return every
 date up to and including 2199-12-30; `IsAdjacentTo` returns `false` when the other range would
 have to start after 2199-12-30, and in the mirror case before 1901-01-01; `Intersect` of disjoint
 ranges returns the port's "no range" value. The `D-16` rows in `range-splits.tsv`,
-`range-days.tsv` and `ranges.tsv` hold the port's expected value, not the C# error.
+`range-days.tsv` and `ranges.tsv` hold the port's expected value, which C# 2.1.0 returns too.
 
 **Naming.**
 

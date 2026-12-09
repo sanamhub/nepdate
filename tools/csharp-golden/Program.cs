@@ -1,11 +1,11 @@
-// Golden-vector generator: records the behaviour of the C# NepDate library (NuGet 2.0.7)
+// Golden-vector generator: records the behaviour of the C# NepDate library (NuGet 2.1.0)
 // so every port can prove parity. See docs/adr/0009-parity-and-deviations.md and spec/PARITY.md.
 // Output: tab-separated files (long dates contain commas). "ERR" marks an exception / false
 // TryParse. A line starting with '#' is a comment and is ignored by the readers.
 //
-// A row whose note is a D number holds the port's value, not the C# value. The D-16 rows first
-// prove that C# throws ArgumentOutOfRangeException at the data end, then write the port value,
-// so the C# error stays in the record.
+// A row whose note is a D number holds the port's value, not the C# value. The D-16 rows hold
+// the port value too; since NepDate 2.1.0 C# returns the same value there, and the recorder
+// checks that before it writes the row.
 //
 // Targets net10.0 because the serialization rows need the System.Text.Json version the
 // NepDate package references.
@@ -54,16 +54,14 @@ static string DateList(IEnumerable<NepaliDate> items)
 static string BoolText(bool value) => value ? "true" : "false";
 
 // ---- D-16: a valid range never throws at the data end ----------------------
-// C# advances one month, quarter or day past the last piece or date, and computes the day
-// after a range end in IsAdjacentTo, so a range that reaches 2199-12-30 throws
-// ArgumentOutOfRangeException. The port value is the last piece or date instead. Every D-16
-// row below proves the C# error first, so the evidence stays in the generated record.
-static void ProvesEndError(string what, Action call)
+// Up to NepDate 2.0.7, C# advanced one month, quarter or day past the last piece or date, and
+// computed the day after a range end in IsAdjacentTo, so a range that reaches 2199-12-30 threw
+// ArgumentOutOfRangeException. NepDate 2.1.0 keeps these operations inside the supported dates
+// and returns the port value. Every D-16 row below checks that C# agrees before it is written.
+static void AgreesAtEnd(string what, string csharp, string port)
 {
-    try { call(); }
-    catch (ArgumentOutOfRangeException) { return; }
-    catch (Exception e) { throw new InvalidOperationException($"{what}: C# threw {e.GetType().Name}, expected ArgumentOutOfRangeException"); }
-    throw new InvalidOperationException($"{what}: C# did not throw at the data end");
+    if (csharp != port)
+        throw new InvalidOperationException($"{what}: C# gives {csharp}, the port value is {port}");
 }
 static IEnumerable<NepaliDate> EveryDayUntil(NepaliDate start, NepaliDate end)
 {
@@ -183,7 +181,7 @@ Write("format-pattern.tsv", "bs\tpattern\tresult", formatPatternRows);
         ("1901-01-01", "2081-04-15"),
     };
     Write("day-diff.tsv",
-        "# C# NepDate 2.0.7 day difference, in both directions. D-07: the port's named\n" +
+        "# C# NepDate 2.1.0 day difference, in both directions. D-07: the port's named\n" +
         "# days_until(other) is other - this; the operator keeps C# this - other.\n" +
         "a\tb\tdays_until\toperator_minus\tnote",
         pairs.Select(p =>
@@ -367,7 +365,7 @@ Write("format-pattern.tsv", "bs\tpattern\tresult", formatPatternRows);
         Func<NepaliDateRange, string> csharp, string portValue)
     {
         var range = new NepaliDateRange(P(start), P(end));
-        ProvesEndError($"{operation} {start}..{end}", () => _ = csharp(range));
+        AgreesAtEnd($"{operation} {start}..{end}", Try(() => csharp(range)), portValue);
         rows.Add($"{start}\t{end}\t{operation}\t{argument}\t{portValue}\tD-16");
     }
     static NepaliDateRange Other(string argument)
@@ -510,7 +508,7 @@ Write("format-pattern.tsv", "bs\tpattern\tresult", formatPatternRows);
     {
         var a = P(start);
         var b = P(end);
-        ProvesEndError($"{operation} {start}..{end}", () => csharp(new NepaliDateRange(a, b)).ToArray());
+        AgreesAtEnd($"{operation} {start}..{end}", Try(() => RangeList(csharp(new NepaliDateRange(a, b)))), RangeList(port(a, b)));
         rows.Add($"{start}\t{end}\t{operation}\t{RangeList(port(a, b))}\tD-16");
     }
     Split("2081-04-15", "2081-04-15", "split_by_month", r => r.SplitByMonth());
@@ -547,7 +545,7 @@ Write("format-pattern.tsv", "bs\tpattern\tresult", formatPatternRows);
     {
         var a = P(start);
         var b = P(end);
-        ProvesEndError($"{operation} {start}..{end}", () => csharp(new NepaliDateRange(a, b)).ToArray());
+        AgreesAtEnd($"{operation} {start}..{end}", Try(() => DateList(csharp(new NepaliDateRange(a, b)))), DateList(port(a, b)));
         rows.Add($"{start}\t{end}\t{operation}\t{argument}\t{DateList(port(a, b))}\tD-16");
     }
     Days("2081-04-10", "2081-04-20", "dates_with_interval", "1", r => r.DatesWithInterval(1));

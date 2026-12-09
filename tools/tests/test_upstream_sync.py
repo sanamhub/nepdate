@@ -44,14 +44,14 @@ class VersionTest(unittest.TestCase):
         self.assertGreater(upstream_sync.version_key('2.1.0'), upstream_sync.version_key('2.0.9'))
 
     def test_the_pinned_version_is_read_from_the_csproj(self):
-        self.assertEqual(upstream_sync.pinned_version(ROOT / upstream_sync.GOLDEN_CSPROJ), '2.0.7')
+        self.assertEqual(upstream_sync.pinned_version(ROOT / upstream_sync.GOLDEN_CSPROJ), '2.1.0')
 
     def test_a_newer_release_fires(self):
-        result = upstream_sync.nuget_result(ROOT / upstream_sync.GOLDEN_CSPROJ, fetch=lambda: '2.0.8')
-        self.assertEqual(result, {'pinned': '2.0.7', 'latest': '2.0.8', 'newer': True, 'error': None})
+        result = upstream_sync.nuget_result(ROOT / upstream_sync.GOLDEN_CSPROJ, fetch=lambda: '2.1.1')
+        self.assertEqual(result, {'pinned': '2.1.0', 'latest': '2.1.1', 'newer': True, 'error': None})
 
     def test_the_pinned_release_does_not_fire(self):
-        result = upstream_sync.nuget_result(ROOT / upstream_sync.GOLDEN_CSPROJ, fetch=lambda: '2.0.7')
+        result = upstream_sync.nuget_result(ROOT / upstream_sync.GOLDEN_CSPROJ, fetch=lambda: '2.1.0')
         self.assertFalse(result['newer'])
 
     def test_prereleases_are_ignored(self):

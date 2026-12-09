@@ -3,7 +3,7 @@
 #
 #   bash tools/csharp-golden/regenerate.sh
 #
-# The C# recorder writes spec/vectors/csharp-golden/*.tsv from the published NepDate 2.0.7
+# The C# recorder writes spec/vectors/csharp-golden/*.tsv from the published NepDate 2.1.0
 # package. make_vectors.py writes the reference-only year length (C# has no year-length API,
 # D-12), plus month-boundaries.csv and patro-summary.json from data/.
 set -euo pipefail

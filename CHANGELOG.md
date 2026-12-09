@@ -6,6 +6,13 @@ no releases; ports pin a commit in `shared/VERSION` (ADR-0001). Format:
 
 ## [Unreleased]
 
+### Changed
+
+- `tools/csharp-golden` records from C# NepDate 2.1.0 instead of 2.0.7. Every vector is unchanged
+  apart from the version in the `day-diff.tsv` header. C# 2.1.0 no longer throws on a range that
+  touches the data end, so the D-16 rows now match C# as well as the ports, and the recorder checks
+  that instead of the old C# error.
+
 ### Added
 
 - Calendar and patro data imported from C# NepDate at `cb05cb65` and cross-validated:
