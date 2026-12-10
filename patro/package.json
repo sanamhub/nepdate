@@ -14,20 +14,20 @@
     "agent-check": "bun scripts/agent-check.mjs"
   },
   "dependencies": {
-    "@astrojs/sitemap": "3.7.5",
+    "@astrojs/sitemap": "3.7.6",
     "@fontsource-variable/noto-sans": "5.3.0",
     "@fontsource-variable/noto-sans-devanagari": "5.3.0",
-    "astro": "7.4.12",
+    "astro": "7.4.13",
     "nepali-theme-toggle": "1.1.0",
-    "nepdate-core": "1.0.0-rc.1",
-    "nepdate-patro": "1.0.0-rc.1"
+    "nepdate-core": "1.0.0",
+    "nepdate-patro": "1.0.0"
   },
   "devDependencies": {
     "@astrojs/check": "0.9.12",
     "@types/bun": "1.4.5",
     "chrome-launcher": "1.2.3",
     "lighthouse": "13.6.0",
-    "typescript": "6.0.3",
+    "typescript": "7.0.2",
     "wrangler": "4.171.1"
   },
   "overrides": {
