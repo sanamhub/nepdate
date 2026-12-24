@@ -8,6 +8,10 @@ updates:
     open-pull-requests-limit: 5
     cooldown:
       default-days: 14
+    groups:
+      # init, analyze and upload-sarif must run at one version, so they move in one PR.
+      codeql:
+        patterns: ["github/codeql-action*"]
   # The site's packages (ADR-0005), grouped so one PR carries a week's updates. NepDate's own
   # packages skip the cooldown, so the site shows a new release as soon as it is published.
   - package-ecosystem: bun
